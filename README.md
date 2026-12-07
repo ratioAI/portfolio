@@ -20,9 +20,6 @@ Dann im Browser http://localhost:8000 öffnen. Alternativ in VS Code die Erweite
 - `js/main.js`  Ablauf: Inhalte erzeugen, Sprache, Scroll-Schleife
 - `img/`, `fonts/`  Bilder und lokale Schriften (keine Anfrage an Google)
 
-## Vor dem Veröffentlichen
-- In `index.html`: LinkedIn-Adresse eintragen
-
 ## Online: GitHub Pages mit eigener Domain
 Die Seite läuft unter https://fink-alexander.de. GitHub Pages liefert die Dateien aus dem Branch `main` aus, ein Build-Schritt ist nicht nötig.
 - `CNAME` sagt GitHub, unter welcher Domain die Seite erreichbar ist
