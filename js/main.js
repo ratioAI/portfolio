@@ -113,7 +113,7 @@ $("lang-de").onclick = () => setLang("de", true);
 $("lang-en").onclick = () => setLang("en", true);
 
 /* ---------- Wort-für-Wort-Text ---------- */
-const HIGHLIGHT = /^(Alexander|niemand|Problem|gestört|nobody|bugged)/;
+const HIGHLIGHT = /^(Alexander|Problem|gestört|bugged)/;
 let words = [];
 function splitWords() {
   for (const el of document.querySelectorAll("[data-words]")) {
