@@ -89,6 +89,7 @@ function setLang(l, animate) {
     root.dataset.lang = l; root.lang = l;
     $("lang-de").setAttribute("aria-pressed", l === "de");
     $("lang-en").setAttribute("aria-pressed", l === "en");
+    $("lightbox-close").setAttribute("aria-label", l === "de" ? "Schließen" : "Close");
     render();
     splitWords();
     if (openId) showProject(openId);

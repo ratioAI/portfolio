@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://fink-alexander.de/sitemap.xml
