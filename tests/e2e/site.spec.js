@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { gotoReady } from "./helpers.js";
+import { gotoReady, countFrames } from "./helpers.js";
 
 test("Startseite lädt ohne JavaScript-Fehler", async ({ page }) => {
   const errors = [];
@@ -116,4 +116,24 @@ test("Handy lädt keine Vorschaubilder", async ({ page }, info) => {
   await page.locator("#index").scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
   expect(loaded).toEqual([]);
+});
+
+test("Im Leerlauf ruht die Seite", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  await countFrames(page);
+  await gotoReady(page);
+  await page.locator("#kontakt").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2500); // Einschwingen nach dem Scrollen; im Test-Browser langsamer als echt
+  await page.evaluate(() => (window.__frames = 0));
+  await page.waitForTimeout(1000);
+  expect(await page.evaluate(() => window.__frames)).toBeLessThanOrEqual(5);
+});
+
+test("Im Hero läuft die Animation weiter", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  await countFrames(page);
+  await gotoReady(page);
+  await page.evaluate(() => (window.__frames = 0));
+  await page.waitForTimeout(1000);
+  expect(await page.evaluate(() => window.__frames)).toBeGreaterThan(20);
 });
