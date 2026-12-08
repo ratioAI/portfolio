@@ -87,3 +87,33 @@ test("Nur Tastatur: öffnen, schließen, Fokus zurück", async ({ page }) => {
   await expect(page.locator("#detail")).toBeHidden();
   await expect(first).toBeFocused();
 });
+
+const jpg = /\/img\/.+\.jpg$/;
+
+test("Vorschau erscheint über der ganzen Zeile", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  await gotoReady(page);
+  await page.locator("#index-list .row-name").first().hover();
+  await expect(page.locator("#preview")).toHaveClass(/show/);
+});
+
+test("Vorschaubilder laden erst beim Hover", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  const loaded = [];
+  page.on("request", r => jpg.test(r.url()) && loaded.push(r.url()));
+  await gotoReady(page);
+  await page.locator("#index").scrollIntoViewIfNeeded();
+  expect(loaded).toEqual([]);
+  await page.locator("#index-list .row-name").first().hover();
+  await expect.poll(() => loaded.length).toBeGreaterThan(0);
+});
+
+test("Handy lädt keine Vorschaubilder", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile");
+  const loaded = [];
+  page.on("request", r => jpg.test(r.url()) && loaded.push(r.url()));
+  await gotoReady(page);
+  await page.locator("#index").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  expect(loaded).toEqual([]);
+});
