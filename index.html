@@ -7,7 +7,6 @@
 <meta name="description" content="Freizeitprojekte von Alexander Fink: Desktop-Apps, ein VPN, ein Multiplayer-Spiel und Websites.">
 <meta name="theme-color" content="#03040a">
 
-<!-- Vorschau beim Teilen des Links (Open Graph). og:image braucht eine vollständige Adresse. -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Alexander Fink · Projekte">
 <meta property="og:description" content="Freizeitprojekte: Desktop-Apps, ein VPN, ein Multiplayer-Spiel und Websites.">
@@ -18,13 +17,11 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/sora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<!-- Markiert "JavaScript läuft". Nur dann blendet das CSS Elemente für Animationen aus. -->
 <script>document.documentElement.classList.add("js")</script>
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
 
-<!-- ===== Ebenen über der Seite: Ladebildschirm, Filmkorn, Cursor, Hyperspace ===== -->
 <div class="loader" id="loader" aria-hidden="true">
   <div class="loader-half top"></div>
   <div class="loader-half bottom"></div>
@@ -36,19 +33,17 @@
   <span class="cursor-dot"></span>
   <span class="cursor-ring"></span>
 </div>
-<canvas id="warp" aria-hidden="true"></canvas>
-<!-- Easter Egg: erscheint, wenn man am Seitenanfang weiter nach oben scrollt -->
+<div class="horizon" id="horizon" aria-hidden="true" hidden></div>
 <p class="egg-toast" id="egg-toast" role="status">
   <span class="de"><b>Weißes Loch gefunden.</b> Die Physik erlaubt es, gesehen hat es noch niemand.</span>
   <span class="en"><b>You found a white hole.</b> Physics allows it, nobody has ever seen one.</span>
 </p>
-<a class="skip" href="#projekte"><span class="de">Zu den Projekten</span><span class="en">Skip to projects</span></a>
+<a class="skip" href="#index"><span class="de">Zu den Projekten</span><span class="en">Skip to projects</span></a>
 
 <header class="top">
   <a class="brand" href="#top" data-magnetic><i aria-hidden="true"></i><span>Alexander Fink</span></a>
   <nav aria-label="Navigation">
-    <a href="#index" data-magnetic><span class="de">Index</span><span class="en">Index</span></a>
-    <a href="#projekte" data-magnetic><span class="de">Projekte</span><span class="en">Projects</span></a>
+    <a href="#index" data-magnetic><span class="de">Projekte</span><span class="en">Projects</span></a>
     <a href="#kontakt" data-magnetic><span class="de">Kontakt</span><span class="en">Contact</span></a>
   </nav>
   <div class="lang" role="group" aria-label="Sprache / Language">
@@ -59,8 +54,6 @@
 
 <main>
 
-<!-- ===== 1. Einstieg: das schwarze Loch. Die Sektion ist hoch, der Inhalt klebt (sticky),
-          und der Scrollfortschritt steuert den Fall hinein. ===== -->
 <section class="hero" id="top" aria-label="Alexander Fink">
   <div class="hero-pin">
     <canvas id="bh" aria-hidden="true"></canvas>
@@ -76,7 +69,6 @@
       <span class="en">Software I needed, so I built it.</span>
     </p>
 
-    <!-- Messwerte wie in einem Cockpit. Die Formeln stehen in main.js -->
     <dl class="hud hud-left">
       <div><dt><span class="de">Abstand</span><span class="en">Distance</span></dt><dd id="hud-r">40,0 rₛ</dd></div>
       <div><dt><span class="de">Zeitdilatation</span><span class="en">Time dilation</span></dt><dd id="hud-t">1,01×</dd></div>
@@ -90,59 +82,45 @@
   </div>
 </section>
 
-<!-- ===== 2. Hinter dem Horizont: kurze Aussage, Wort für Wort beim Scrollen ===== -->
 <section class="manifest" id="manifest">
-  <p class="label" data-scramble><span class="de">01 / Über mich</span><span class="en">01 / About me</span></p>
-  <p class="manifest-text de" data-words>Ich bin Alexander, Fullstack-Entwickler mit Schwerpunkt C#, .NET und TypeScript. In meiner Freizeit baue ich Software, die ich selbst brauche. Jedes Projekt löst ein Problem, das mich gestört hat.</p>
-  <p class="manifest-text en" data-words>I'm Alexander, a full-stack developer focused on C#, .NET and TypeScript. In my spare time I build software I need myself. Each project fixes something that bugged me.</p>
+  <div class="manifest-pin">
+    <p class="label fly"><span class="de">Über mich</span><span class="en">About me</span></p>
+    <p class="manifest-text de" data-words>Ich bin Alexander, Fullstack-Entwickler mit Schwerpunkt C#, .NET und TypeScript. In meiner Freizeit baue ich Software, die ich selbst brauche. Jedes Projekt löst ein Problem, das mich gestört&nbsp;hat.</p>
+    <p class="manifest-text en" data-words>I'm Alexander, a full-stack developer focused on C#, .NET and TypeScript. In my spare time I build software I need myself. Each project fixes something that bugged&nbsp;me.</p>
+  </div>
 </section>
 
-<!-- ===== 3. Index: Liste mit Vorschaubild, das dem Cursor folgt ===== -->
 <section class="index" id="index">
-  <p class="label" data-scramble><span class="de">02 / Index</span><span class="en">02 / Index</span></p>
+  <p class="label" data-scramble><span class="de">Projekte</span><span class="en">Projects</span></p>
   <ol class="index-list" id="index-list"></ol>
   <div class="preview" id="preview" aria-hidden="true"><div class="preview-inner" id="preview-inner"></div></div>
-</section>
-
-<!-- ===== 4. Projekte: waagerechte Galerie, die beim senkrechten Scrollen seitwärts fährt ===== -->
-<section class="work" id="projekte">
-  <div class="work-pin">
-    <p class="label work-label" data-scramble><span class="de">03 / Projekte</span><span class="en">03 / Projects</span></p>
-    <div class="track" id="track"></div>
-    <div class="orbit-progress" aria-hidden="true">
-      <span class="orbit-fill" id="orbit-fill"></span>
-      <span class="orbit-dots" id="orbit-dots"></span>
-    </div>
-  </div>
   <noscript>
-    <ul class="fallback">
-      <li><strong>RatioAI League</strong>: werbefreie Alternative zu Blitz und op.gg</li>
-      <li><strong>°rec</strong>: kostenloser Spiele-Recorder für Windows</li>
-      <li><strong>RatioVPN</strong>: eigene VPN-Verbindung pro Programm</li>
-      <li><strong>Rascio</strong>: Astro-Score und Weltraum-Kalender</li>
-      <li><strong>RatioBackup</strong>: Handy-Backup auf den eigenen PC</li>
-      <li><strong>Partyspiel</strong>: 3D-Partyspiel online, im Team</li>
-      <li><strong>RatioAI Poker</strong>: GTO-Analyse nach dem Spiel</li>
-      <li><strong>Café Lottchen</strong>: Onepager für ein Café</li>
-      <li><strong>Minecraft-Mods</strong>: Fabric-Mods und ein Launcher</li>
-    </ul>
-  </noscript>
+  <ul class="fallback">
+    <li><strong>RatioAI League</strong>: werbefreie Alternative zu Blitz und op.gg</li>
+    <li><strong>°rec</strong>: kostenloser Spiele-Recorder für Windows</li>
+    <li><strong>RatioVPN</strong>: eigene VPN-Verbindung pro Programm</li>
+    <li><strong>Rascio</strong>: Astro-Score und Weltraum-Kalender</li>
+    <li><strong>RatioSky</strong>: Sternkarte fürs Handy</li>
+    <li><strong>RatioBackup</strong>: Handy-Backup auf den eigenen PC</li>
+    <li><strong>RatioVoice</strong>: Stimmenverzerrer, läuft lokal</li>
+    <li><strong>Partyspiel</strong>: 3D-Partyspiel online, im Team</li>
+    <li><strong>RatioAI Poker</strong>: GTO-Analyse nach dem Spiel</li>
+    <li><strong>Café Lottchen</strong>: Onepager für ein Café</li>
+    <li><strong>Minecraft-Mods</strong>: Fabric-Mods und ein Launcher</li>
+  </ul>
+</noscript>
 </section>
 
-<!-- ===== 5. Laufband mit allen Technologien. Tempo und Neigung hängen am Scrolltempo ===== -->
-<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
-
-<!-- ===== 6. Kontakt ===== -->
 <section class="contact" id="kontakt">
-  <p class="label" data-scramble><span class="de">04 / Kontakt</span><span class="en">04 / Contact</span></p>
+  <p class="label" data-scramble><span class="de">Kontakt</span><span class="en">Contact</span></p>
   <h2 class="contact-title">
     <span class="de" data-split data-repel>Schreib mir.</span>
     <span class="en" data-split data-repel>Say hello.</span>
   </h2>
   <ul class="contact-links">
-    <li><a href="mailto:fink.alexander171@gmail.com" data-magnetic data-cursor="mail"><span>E-Mail</span><b>fink.alexander171@gmail.com</b><i aria-hidden="true">↗</i></a></li>
-    <li><a href="https://github.com/ratioAI" data-magnetic><span>GitHub</span><b>github.com/ratioAI</b><i aria-hidden="true">↗</i></a></li>
-    <li><a href="https://www.linkedin.com/in/alexander-fink-36b760222/" data-magnetic><span>LinkedIn</span><b>linkedin.com/in/alexander-fink-36b760222</b><i aria-hidden="true">↗</i></a></li>
+    <li><a href="mailto:fink.alexander171@gmail.com" title="fink.alexander171@gmail.com" data-magnetic data-cursor="mail"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span><b>E-Mail</b></a></li>
+    <li><a href="https://github.com/ratioAI" data-magnetic><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 5-3 14"/></svg></span><b>GitHub</b></a></li>
+    <li><a href="https://www.linkedin.com/in/alexander-fink-36b760222/" data-magnetic><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10.5" r="2"/><path d="M5.5 16.5c.6-1.8 1.9-2.7 3.5-2.7s2.900.900 3.500 2.700"/><path d="M15 10h3.500M15 13.500h3.500"/></svg></span><b>LinkedIn</b></a></li>
   </ul>
   <p class="earth" aria-live="off">
     <span class="de">Seit du hier bist, ist die Erde <b id="earth-de">0</b> km um die Sonne gereist.</span>
@@ -155,14 +133,17 @@
   <span>© 2026 Alexander Fink</span>
   <a href="impressum.html"><span class="de">Impressum</span><span class="en">Legal notice</span></a>
   <a href="datenschutz.html"><span class="de">Datenschutz</span><span class="en">Privacy</span></a>
-  <a href="#top" class="to-top" data-magnetic><span class="de">Zurück an den Rand</span><span class="en">Back to the edge</span> ↑</a>
+  <a href="#top" class="to-top" data-magnetic><span class="de">Zurück an den Rand</span><span class="en">Back to the edge</span></a>
 </footer>
 
-<!-- Großansicht für Screenshots. <dialog> bringt Esc-Taste, Fokusfalle und Hintergrund mit. -->
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+  <button type="button" class="detail-back" id="detail-back" data-magnetic><span class="de">Zurück</span><span class="en">Back</span></button>
+  <div id="detail-body"></div>
+</div>
+
 <dialog id="lightbox" aria-label="Screenshot">
   <button type="button" id="lightbox-close" aria-label="Schließen">×</button>
   <img id="lightbox-img" src="" alt="">
-  <p id="lightbox-cap"></p>
   <p class="lightbox-hint"><span class="de">Klicken, scrollen oder Esc zum Schließen</span><span class="en">Click, scroll or Esc to close</span></p>
 </dialog>
 
