@@ -142,13 +142,8 @@ html[data-lang="de"] .en,html[data-lang="en"] .de{display:none !important}
 .no-webgl .hero-fallback{display:block}
 .no-webgl #bh{display:none}
 
-.orbit{position:absolute;left:50%;top:50%}
-.orbit a{position:absolute;left:-12px;top:-12px;padding:8px;border-radius:50%}
-.orbit a:hover{z-index:1}
-.orbit i{display:block;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff8 0,var(--c) 38%,#000 130%);transition:transform .3s var(--ease),box-shadow .3s}
-.orbit a:hover i{transform:scale(1.7);box-shadow:0 0 10px -1px var(--c)}
-.orbit a::after{content:attr(data-name);position:absolute;left:100%;top:50%;translate:0 -50%;font:400 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:var(--text);opacity:0;transition:opacity .3s;pointer-events:none}
-.orbit a:hover::after{opacity:1}
+.orbit{position:absolute;left:50%;top:50%;pointer-events:none;--d:clamp(4px,.7vmin,6px)}
+.orbit i{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d) / -2);border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff8 0,var(--c) 38%,#000 130%)}
 
 .name{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 var(--pad);
   font-size:clamp(2.2rem,5vw,4.6rem);line-height:.95;letter-spacing:-.04em;color:var(--text);mix-blend-mode:difference;pointer-events:none}
