@@ -17,13 +17,16 @@ function rowHtml(p, i) {
   return `<li class="row" style="--c:${p.color}">
     <a href="#p-${p.id}" data-view="open" data-i="${i}">
       <span class="row-dot" aria-hidden="true"><i></i></span>
-      <span class="row-name">${esc(t(p.name))}</span>
+      <span class="row-text"><span class="row-name">${esc(t(p.name))}</span><span class="row-line">${esc(t(p.line))}</span></span>
       <span class="row-meta"><b>${esc(t(p.status))}</b>${p.stack.slice(0, 3).map(esc).join(", ")}</span>
     </a></li>`;
 }
+const HARD = { de: "Knackpunkt", en: "Hardest part" };
 function panelHtml(p) {
   const points = p.points[lang].map(x => `<li>${esc(x)}</li>`).join("");
+  const hard = p.hard ? `<p class="hard pt"><b>${esc(t(HARD))}</b>${esc(t(p.hard))}</p>` : "";
   const links = p.links.map(([l, u]) => `<a href="${esc(u)}" data-magnetic>${esc(l)}</a>`).join("");
+  const note = !links && p.note ? `<p class="note pt">${esc(t(p.note))}</p>` : "";
   const shots = p.shots.map(([src, cap, kind]) => `<figure${kind ? ` class="${kind}"` : ""}>
       <button type="button" class="shot" data-src="${src}" data-cap="${esc(t(cap))}" data-view="zoom">
         <img src="${src}" alt="${esc(t(cap))}" loading="lazy"></button></figure>`).join("");
@@ -36,8 +39,9 @@ function panelHtml(p) {
       <span class="status pt">${esc(t(p.status))}</span>
       <p class="sum pt">${esc(t(p.sum))}</p>
       ${points ? `<ul class="pt">${points}</ul>` : ""}
+      ${hard}
       <div class="stack pt">${p.stack.map(s => `<span>${esc(s)}</span>`).join("")}</div>
-      ${links ? `<div class="plinks pt">${links}</div>` : ""}
+      ${links ? `<div class="plinks pt">${links}</div>` : note}
     </div>
     <div class="media${p.shots.length + (p.table ? 1 : 0) > 1 ? " two" : ""}">${shots}${code ? `<div>${code}${table}</div>` : table}</div>
   </article>`;
@@ -48,7 +52,10 @@ function previewHtml() {
     : `<div class="pv-text" data-i="${i}" style="--c:${p.color}">${esc(t(p.name))}</div>`).join("");
 }
 function render() {
-  $("index-list").innerHTML = PROJECTS.map(rowHtml).join("");
+  // Highlights oben, der Rest unter "Weitere Projekte"; data-i bleibt der Index in PROJECTS
+  const rows = PROJECTS.map((p, i) => ({ p, html: rowHtml(p, i) }));
+  $("index-list").innerHTML = rows.filter(r => r.p.featured).map(r => r.html).join("");
+  $("more-list").innerHTML = rows.filter(r => !r.p.featured).map(r => r.html).join("");
   $("preview-inner").innerHTML = previewHtml();
   orbit.innerHTML = PROJECTS.map(p => `<i style="--c:${p.color}"></i>`).join("");
   $("hud-n").textContent = String(PROJECTS.length).padStart(2, "0");
@@ -322,7 +329,7 @@ function closeProject() {
 $("detail-back").addEventListener("click", closeProject);
 addEventListener("keydown", e => { if (e.key === "Escape" && openId && !lightbox.open) closeProject(); });
 
-list.addEventListener("click", e => {
+$("index").addEventListener("click", e => {
   const a = e.target.closest("a[data-i]");
   if (!a) return;
   const dot = a.querySelector(".row-dot").getBoundingClientRect();

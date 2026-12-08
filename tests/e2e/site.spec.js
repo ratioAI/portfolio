@@ -43,3 +43,47 @@ test("Reduzierte Bewegung: sofort alles sichtbar", async ({ page }, info) => {
   await expect(page.locator(".hero .role .de")).toBeVisible();
   await expect(page.locator(".manifest-text.de")).toBeVisible();
 });
+
+test("Highlights zeigen Name und Einzeiler", async ({ page }) => {
+  await gotoReady(page);
+  await expect(page.locator("#index-list .row")).toHaveCount(6);
+  await expect(page.locator("#more-list .row")).toHaveCount(5);
+  await expect(page.locator("#index-list .row").first()).toContainText("Werbefreie Alternative zu Blitz und op.gg");
+});
+
+test("Projekt ohne Code zeigt einen Hinweis", async ({ page }) => {
+  await page.goto("/#p-ratiosky");
+  await expect(page.locator("#detail .note")).toHaveText("Code auf Anfrage");
+});
+
+test("Knackpunkt bei RatioVPN", async ({ page }) => {
+  await page.goto("/#p-ratiovpn");
+  await expect(page.locator("#detail .hard")).toContainText("Knackpunkt");
+});
+
+test("Geteilter Link öffnet das Projekt, Zurück führt zur Liste", async ({ page }) => {
+  await page.goto("/#p-ratiovpn");
+  await expect(page.locator("#detail h2")).toHaveText("RatioVPN");
+  await page.click("#detail-back");
+  await expect(page.locator("#detail")).toBeHidden();
+  await expect(page).toHaveURL(/#index$/);
+});
+
+test("Sprachwechsel bei offenem Projekt", async ({ page }) => {
+  await gotoReady(page, "/#p-rascio");
+  await page.click("#lang-en");
+  await expect(page.locator("#detail .sum")).toContainText("Is tonight worth going outside?");
+  await page.click("#detail-back");
+  await expect(page.locator("#more-list .row")).toHaveCount(5);
+});
+
+test("Nur Tastatur: öffnen, schließen, Fokus zurück", async ({ page }) => {
+  await gotoReady(page);
+  const first = page.locator("#index-list a").first();
+  await first.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#detail")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#detail")).toBeHidden();
+  await expect(first).toBeFocused();
+});
