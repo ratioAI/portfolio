@@ -9,7 +9,17 @@ export const PROJECTS = [
     stack: ["Electron", "React", "TypeScript"],
     links: [["GitHub", "https://github.com/ratioAI/ratiLoLAI"], ["Web-Demo", "https://ratioai.github.io/ratiLoLAI/"]],
     shots: [["img/lol.jpg", { de: "Web-Demo", en: "Web demo" }],
+            ["img/lol-recap.jpg", { de: "Monatsrückblick", en: "Monthly recap" }],
             ["img/overlay.jpg", { de: "Overlay im Spiel", en: "In-game overlay" }]] },
+
+  { id: "rec", name: "°rec", color: "#f291c7",
+    status: { de: "In Entwicklung", en: "In development" },
+    sum: { de: "Kostenloser Spiele-Recorder für Windows: ganze Spiele oder Clips per Taste, alles bleibt auf dem eigenen PC.",
+           en: "Free game recorder for Windows: whole games or clips with one hotkey, everything stays on your own PC." },
+    points: { de: ["Aufnahme und Export über FFmpeg, mit dem Encoder der Grafikkarte", "Editor mit Schnitt, Texten, Stickern und Musik", "Über 880 Tests, Logik getrennt von der Oberfläche"],
+              en: ["Recording and export via FFmpeg, using the graphics card's encoder", "Editor with cuts, texts, stickers and music", "880+ tests, logic kept apart from the UI"] },
+    stack: ["C#", "WinUI 3", "FFmpeg", "SQLite"], links: [],
+    shots: [["img/rec.jpg", { de: "Bibliothek während einer Aufnahme", en: "Library during a recording" }]] },
 
   { id: "ratiovpn", name: "RatioVPN", color: "#ffb25e",
     status: { de: "Im Einsatz", en: "In use" },
@@ -56,7 +66,8 @@ export const PROJECTS = [
     points: { de: ["Mein Teil: Firmen, Börse, rund 12 Minispiele", "Host prüft jeden Client-Befehl", "Regel-Engine in reinem C#, getestet mit Bots"],
               en: ["My part: companies, stock market, about 12 minigames", "Host validates every client command", "Rules engine in plain C#, tested with bots"] },
     stack: ["Unity 6", "C#", "Netcode"], links: [],
-    shots: [["img/partyspiel.jpg", { de: "Spielbrett", en: "Game board" }],
+    shots: [["img/partyspiel.jpg", { de: "Spielzug in der Stadt, gewürfelt wird am Handy", en: "A turn in the city, dice are rolled on the phone" }],
+            ["img/partyspiel-wohnung.jpg", { de: "Wohnung eines Spielers", en: "A player's apartment" }],
             ["img/minigames.jpg", { de: "Vier meiner Minispiele", en: "Four of my minigames" }]] },
 
   { id: "poker-solver", name: "RatioAI Poker", color: "#f0736a",
