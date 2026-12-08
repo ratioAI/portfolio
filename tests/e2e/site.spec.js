@@ -158,3 +158,8 @@ test("Unbekannte Adresse zeigt die 404-Seite", async ({ page }) => {
   expect(res.status()).toBe(404);
   await expect(page.locator("body")).toContainText("Ereignishorizont");
 });
+
+test("Namens-Link oben hat auch am Handy einen Namen", async ({ page }) => {
+  await gotoReady(page);
+  await expect(page.locator("header.top").getByRole("link", { name: "Alexander Fink" })).toBeVisible();
+});
