@@ -31,3 +31,20 @@ test("noscript nennt alle Projekte in derselben Reihenfolge", async () => {
   const names = [...block.matchAll(/<strong>(.*?)<\/strong>/g)].map(m => m[1]);
   assert.deepEqual(names, PROJECTS.map(p => typeof p.name === "string" ? p.name : p.name.de));
 });
+
+test("Statische Projektanzahl stimmt", async () => {
+  const n = String(PROJECTS.length).padStart(2, "0");
+  assert.match(await read("index.html"), new RegExp(`id="hud-n">${n}<`));
+});
+
+test("Beschreibung nennt die Rolle", async () => {
+  const html = await read("index.html");
+  assert.match(html, /<meta name="description" content="[^"]*Fullstack/);
+  assert.match(html, /property="og:description" content="[^"]*Fullstack/);
+});
+
+test("404, robots und Sitemap sind da", async () => {
+  assert.match(await read("sitemap.xml"), /<loc>https:\/\/fink-alexander\.de\/<\/loc>/);
+  assert.match(await read("robots.txt"), /Sitemap: https:\/\/fink-alexander\.de\/sitemap\.xml/);
+  assert.match(await read("404.html"), /href="\/style\.css"/);
+});

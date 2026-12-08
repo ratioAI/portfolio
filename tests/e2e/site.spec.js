@@ -137,3 +137,24 @@ test("Im Hero läuft die Animation weiter", async ({ page }, info) => {
   await page.waitForTimeout(1000);
   expect(await page.evaluate(() => window.__frames)).toBeGreaterThan(20);
 });
+
+test.describe("ohne JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("Rolle und alle Projekte lesbar", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".hero .role .de")).toBeVisible();
+    await expect(page.locator(".fallback li")).toHaveCount(11);
+  });
+});
+
+test("Lightbox-Knopf folgt der Sprache", async ({ page }) => {
+  await gotoReady(page, "/#p-ratiovpn");
+  await page.click("#lang-en");
+  await expect(page.locator("#lightbox-close")).toHaveAttribute("aria-label", "Close");
+});
+
+test("Unbekannte Adresse zeigt die 404-Seite", async ({ page }) => {
+  const res = await page.goto("/gibt-es-nicht");
+  expect(res.status()).toBe(404);
+  await expect(page.locator("body")).toContainText("Ereignishorizont");
+});
