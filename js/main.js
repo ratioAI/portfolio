@@ -50,7 +50,7 @@ function previewHtml() {
 function render() {
   $("index-list").innerHTML = PROJECTS.map(rowHtml).join("");
   $("preview-inner").innerHTML = previewHtml();
-  orbit.innerHTML = PROJECTS.map(p => `<a href="#p-${p.id}" tabindex="-1" style="--c:${p.color}" data-name="${esc(t(p.name))}"><i></i></a>`).join("");
+  orbit.innerHTML = PROJECTS.map(p => `<i style="--c:${p.color}"></i>`).join("");
   $("hud-n").textContent = String(PROJECTS.length).padStart(2, "0");
   document.querySelectorAll(".row").forEach(r => rowObserver.observe(r));
   stopRowRepel.forEach(stop => stop());
@@ -194,22 +194,24 @@ function lens(rest, vw, vh) {
 }
 let manifestOut = false, heroPassed = false;
 
-// Planeten der Projekte kreisen in der Scheibenebene, innen schneller als außen
-const TILT = .14, FLAT = .16, INNER = 3, STEP = .22;
+// Planeten der Projekte kreisen auf der Akkretionsscheibe, innen schneller als außen.
+// Beim Fallen zieht das Loch sie von innen nach außen auf einer Spirale hinein.
+const TILT = .14, FLAT = .16, INNER = 1.8, STEP = .18;
 let orbitTime = 0, orbitLast = 0;
 function moveOrbit(now, fall) {
-  if (!reducedMotion && !orbit.matches(":hover")) orbitTime += Math.min(now - orbitLast, 50) / 1000;
+  if (!reducedMotion) orbitTime += Math.min(now - orbitLast, 50) / 1000;
   orbitLast = now;
-  orbit.hidden = fall > .33;
+  orbit.hidden = fall > .7;
   if (orbit.hidden) return;
   const rs = lerp(.095, 1.25, fall ** 2.4) * M.pin, c = bh?.offset() ?? { x: 0, y: 0 };
-  orbit.style.opacity = 1 - fall * 3;
   orbit.style.transform = `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px)`;
   [...orbit.children].forEach((el, i) => {
-    const R = INNER + i * STEP, a = i * 2.4 + orbitTime * .22 * (INNER / R) ** 1.5;
+    const home = INNER + i * STEP, pull = ease(clamp(fall * 2.4 - i * .05));
+    const R = lerp(home, .8, pull), a = i * 2.4 + orbitTime * .22 * (INNER / home) ** 1.5 + pull * pull * 5;
     const depth = Math.sin(a), px = R * rs * Math.cos(a), py = R * rs * FLAT * depth;
     const x = px * Math.cos(TILT) - py * Math.sin(TILT), y = px * Math.sin(TILT) + py * Math.cos(TILT);
     el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(1 + depth * .25).toFixed(2)})`;
+    el.style.opacity = clamp((R - 1) / .35).toFixed(2);
     el.style.visibility = depth < 0 && Math.hypot(x, y) < rs * 1.08 ? "hidden" : "";
   });
 }
@@ -327,11 +329,6 @@ function closeProject() {
 $("detail-back").addEventListener("click", closeProject);
 addEventListener("keydown", e => { if (e.key === "Escape" && openId && !lightbox.open) closeProject(); });
 
-orbit.addEventListener("click", e => {
-  if (!e.target.closest("a")) return;
-  origin = { x: e.clientX, y: e.clientY };
-  lastRow = null; pushed = true;
-});
 list.addEventListener("click", e => {
   const a = e.target.closest("a[data-i]");
   if (!a) return;
