@@ -1,5 +1,5 @@
 import { PROJECTS } from "./data.js";
-import { createBlackHole } from "./blackhole.js";
+import { createBlackHole, createSky } from "./blackhole.js";
 import { lerp, clamp, splitChars, scramble, initCursor, magnetic, repel, horizon, tilt } from "./fx.js";
 
 // Einstellungen und Hilfen
@@ -50,6 +50,7 @@ function previewHtml() {
 function render() {
   $("index-list").innerHTML = PROJECTS.map(rowHtml).join("");
   $("preview-inner").innerHTML = previewHtml();
+  orbit.innerHTML = PROJECTS.map(p => `<a href="#p-${p.id}" tabindex="-1" style="--c:${p.color}" data-name="${esc(t(p.name))}"><i></i></a>`).join("");
   $("hud-n").textContent = String(PROJECTS.length).padStart(2, "0");
   document.querySelectorAll(".row").forEach(r => rowObserver.observe(r));
   stopRowRepel.forEach(stop => stop());
@@ -130,15 +131,15 @@ const fallItems = [
 ];
 const repelChars =[...document.querySelectorAll("[data-repel]")].map(el => splitChars(el));
 
-const bh = createBlackHole($("bh"));
-if (!bh) root.classList.add("no-webgl");
+const bh = createBlackHole($("bh")), sky = createSky($("sky"));
+if (!bh || !sky) root.classList.add("no-webgl");
 
 async function boot() {
   let saved = null;
   try { saved = localStorage.getItem("lang"); } catch (e) {  }
   setLang(saved === "en" ? "en" : "de");
 
-  if (reducedMotion) { document.body.classList.add("ready", "settled"); bh?.renderOnce(); measure(); return; }
+  if (reducedMotion) { document.body.classList.add("ready", "settled"); bh?.renderOnce(); sky?.renderOnce(); measure(); return; }
   bh?.start();
   const loader = $("loader"), count = $("loader-count"), start = performance.now();
   const fonts = document.fonts?.ready ?? Promise.resolve();
@@ -157,13 +158,14 @@ async function boot() {
 
 // Scroll-Schleife
 const hero = document.querySelector(".hero"), heroPin = document.querySelector(".hero-pin");
-const manifest = $("manifest");
-const M = { heroH: 0, mTop: 0, mH: 0, reach: 1 };
+const manifest = $("manifest"), orbit = $("orbit");
+const M = { heroH: 0, mTop: 0, mH: 0, reach: 1, pin: 1 };
 
 function measure() {
   M.heroH = hero.offsetHeight;
   M.mTop = manifest.offsetTop; M.mH = manifest.offsetHeight;
   const pin = heroPin.getBoundingClientRect();
+  M.pin = Math.min(pin.width, pin.height);
   const keep = fallItems.map(it => it.el.style.transform);
   fallItems.forEach(it => it.el.style.transform = "");
   for (const it of fallItems) {
@@ -190,14 +192,35 @@ function lens(rest, vw, vh) {
   const k = (LENS * LENS / (r2 + LENS * LENS)) ** 2, angle = Math.atan2(y, x);
   return `translate(${(x * k).toFixed(1)}px,${(y * k).toFixed(1)}px) rotate(${angle.toFixed(3)}rad) scale(${(1 - k * .45).toFixed(3)},${(1 + k * .7).toFixed(3)}) rotate(${(-angle).toFixed(3)}rad)`;
 }
-let manifestOut = false, manifestCovered = false;
+let manifestOut = false, heroPassed = false;
 
-function frame() {
+// Planeten der Projekte kreisen in der Scheibenebene, innen schneller als außen
+const TILT = .14, FLAT = .16, INNER = 3, STEP = .22;
+let orbitTime = 0, orbitLast = 0;
+function moveOrbit(now, fall) {
+  if (!reducedMotion && !orbit.matches(":hover")) orbitTime += Math.min(now - orbitLast, 50) / 1000;
+  orbitLast = now;
+  orbit.hidden = fall > .33;
+  if (orbit.hidden) return;
+  const rs = lerp(.095, 1.25, fall ** 2.4) * M.pin, c = bh?.offset() ?? { x: 0, y: 0 };
+  orbit.style.opacity = 1 - fall * 3;
+  orbit.style.transform = `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px)`;
+  [...orbit.children].forEach((el, i) => {
+    const R = INNER + i * STEP, a = i * 2.4 + orbitTime * .22 * (INNER / R) ** 1.5;
+    const depth = Math.sin(a), px = R * rs * Math.cos(a), py = R * rs * FLAT * depth;
+    const x = px * Math.cos(TILT) - py * Math.sin(TILT), y = px * Math.sin(TILT) + py * Math.cos(TILT);
+    el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(1 + depth * .25).toFixed(2)})`;
+    el.style.visibility = depth < 0 && Math.hypot(x, y) < rs * 1.08 ? "hidden" : "";
+  });
+}
+
+function frame(now) {
   const y = scrollY, vh = innerHeight, vw = innerWidth;
   // --- Fall ins schwarze Loch ---
   const fall = reducedMotion ? 0 : clamp(y / Math.max(1, M.heroH - vh));
   if (bh) { bh.setFall(fall); fall >= .999 || y > M.heroH ? bh.stop() : !reducedMotion && bh.start(); }
   const r = 1 + 39 * (1 - fall) ** 2;
+  if (y < M.heroH) moveOrbit(now, fall);
   $("hud-r").textContent = `${fmt(r)} rₛ`;
   $("hud-t").textContent = r < 1.02 ? "∞" : `${fmt(1 / Math.sqrt(1 - 1 / r), 2)}×`;
   if (document.body.classList.contains("settled") && !reducedMotion) {
@@ -232,8 +255,12 @@ function frame() {
 
   const out = reducedMotion || y >= M.mTop + vh * .1;
   if (out !== manifestOut) { manifest.classList.toggle("out", out); manifestOut = out; }
-  const covered = !reducedMotion && y >= M.mTop;
-  if (covered !== manifestCovered) { manifest.classList.toggle("covered", covered); manifestCovered = covered; }
+  const passed = !reducedMotion && y >= M.mTop;
+  if (passed !== heroPassed) { hero.classList.toggle("passed", passed); heroPassed = passed; }
+  if (sky && !reducedMotion) {
+    sky.setShift((openId ? detail.scrollTop : y) / M.pin * .12);
+    passed || openId ? sky.start() : sky.stop();
+  }
 
   requestAnimationFrame(frame);
 }
@@ -300,6 +327,11 @@ function closeProject() {
 $("detail-back").addEventListener("click", closeProject);
 addEventListener("keydown", e => { if (e.key === "Escape" && openId && !lightbox.open) closeProject(); });
 
+orbit.addEventListener("click", e => {
+  if (!e.target.closest("a")) return;
+  origin = { x: e.clientX, y: e.clientY };
+  lastRow = null; pushed = true;
+});
 list.addEventListener("click", e => {
   const a = e.target.closest("a[data-i]");
   if (!a) return;
@@ -357,7 +389,10 @@ addEventListener("touchmove", e => { const dy = e.touches[0].clientY - touchY; t
   requestAnimationFrame(eggLoop);
 })();
 
-addEventListener("pointermove", e => bh?.setPointer(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), { passive: true });
+addEventListener("pointermove", e => {
+  const x = e.clientX / innerWidth * 2 - 1, y = 1 - e.clientY / innerHeight * 2;
+  bh?.setPointer(x, y); sky?.setPointer(x, y);
+}, { passive: true });
 
 // Start
 let pointer = { x: -999, y: -999 };

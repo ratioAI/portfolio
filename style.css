@@ -41,6 +41,9 @@ html{scroll-padding-top:80px;overscroll-behavior-y:none}
 body{margin:0;background:var(--void);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
 
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--stars)}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html.locked #sky{z-index:79}
+.no-webgl #sky{display:none}
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--disk);outline-offset:4px;border-radius:4px}
@@ -129,7 +132,8 @@ html[data-lang="de"] .en,html[data-lang="en"] .de{display:none !important}
 
 /* Einstieg */
 .hero{position:relative;height:220vh}
-.hero-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.hero-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;transition:opacity .8s}
+.hero.passed .hero-pin{opacity:0}
 #bh,.hero-fallback{position:absolute;inset:0;width:100%;height:100%}
 /* Ersatzbild ohne WebGL: Verläufe, die grob nach schwarzem Loch aussehen */
 .hero-fallback{display:none;background:
@@ -137,6 +141,14 @@ html[data-lang="de"] .en,html[data-lang="en"] .de{display:none !important}
   radial-gradient(ellipse 34vmin 3vmin at 50% 52%,rgba(255,190,120,.55),transparent 70%),var(--void)}
 .no-webgl .hero-fallback{display:block}
 .no-webgl #bh{display:none}
+
+.orbit{position:absolute;left:50%;top:50%}
+.orbit a{position:absolute;left:-12px;top:-12px;padding:8px;border-radius:50%}
+.orbit a:hover{z-index:1}
+.orbit i{display:block;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff8 0,var(--c) 38%,#000 130%);transition:transform .3s var(--ease),box-shadow .3s}
+.orbit a:hover i{transform:scale(1.7);box-shadow:0 0 10px -1px var(--c)}
+.orbit a::after{content:attr(data-name);position:absolute;left:100%;top:50%;translate:0 -50%;font:400 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:var(--text);opacity:0;transition:opacity .3s;pointer-events:none}
+.orbit a:hover::after{opacity:1}
 
 .name{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 var(--pad);
   font-size:clamp(2.2rem,5vw,4.6rem);line-height:.95;letter-spacing:-.04em;color:var(--text);mix-blend-mode:difference;pointer-events:none}
@@ -168,9 +180,6 @@ html[data-lang="de"] .en,html[data-lang="en"] .de{display:none !important}
 .manifest-text .ch:hover{color:var(--disk)}
 .js .manifest{position:relative;z-index:2;height:150vh;margin-top:-100vh;pointer-events:none}
 .js .manifest.out{pointer-events:auto}
-.js .manifest-pin{transition:background-color .25s}
-
-.js .manifest.covered .manifest-pin{background:var(--stars),var(--void);background-attachment:fixed}
 .js .manifest-pin{position:sticky;top:0;height:100vh;height:100svh;padding:0 var(--pad);justify-content:center;overflow:hidden}
 
 .js .manifest .fly{opacity:0;transform:translate(var(--dx,0),var(--dy,0)) scale(.04);
@@ -213,9 +222,10 @@ html[data-lang="de"] .en,html[data-lang="en"] .de{display:none !important}
 
 /* Projektansicht: liegt über der ganzen Seite, zeigt ein Projekt */
 html.locked{overflow:hidden}
-.detail{position:fixed;inset:0;z-index:80;overflow-y:auto;background:var(--stars),var(--void);
+.detail{position:fixed;inset:0;z-index:80;overflow-y:auto;
   display:flex;flex-direction:column;gap:6vh;padding:96px var(--pad) 10vh}
 .detail[hidden]{display:none}
+.no-webgl .detail{background:var(--stars),var(--void)}
 .detail-back{align-self:flex-start;background:none;border:1px solid var(--line);color:var(--text);border-radius:999px;
   padding:10px 20px;font:500 13px var(--mono);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;transition:border-color .3s}
 .detail-back:hover{border-color:var(--text)}
