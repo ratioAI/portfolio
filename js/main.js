@@ -91,18 +91,11 @@ function setLang(l, animate) {
 $("lang-de").onclick = () => setLang("de", true);
 $("lang-en").onclick = () => setLang("en", true);
 
-// Text "Über mich"
-let stopWordRepel = [];
+// Text "Über mich": Wörter fliegen herein, weichen der Maus aber nicht aus, damit er lesbar bleibt
 function splitWords() {
-  stopWordRepel.forEach(stop => stop());
-  stopWordRepel = [];
   for (const el of document.querySelectorAll("[data-words]")) {
     if (!el.dataset.src) el.dataset.src = el.textContent.trim();
     el.innerHTML = el.dataset.src.split(" ").map(w => `<span class="w fly">${esc(w)}</span>`).join(" ");
-    if (finePointer && !reducedMotion && el.classList.contains(lang)) {
-      const chars = [...el.querySelectorAll(".w")].flatMap(splitChars);
-      stopWordRepel.push(repel(chars, pointer, el));
-    }
   }
   measureFly();
 }
@@ -126,7 +119,7 @@ nameChars.forEach((c, i) => c.firstChild.style.transitionDelay = `${i * 45}ms`);
 const pick = (selector, extra) => [...document.querySelectorAll(selector)].map(el => ({ el, rest: null, last: 0, ...extra }));
 const fallItems = [
   ...nameChars.map(el => ({ el, rest: null, last: 0, egg: true })),
-  ...pick(".tagline, .hud > div, .scroll-cue"),
+  ...pick(".tagline, .role, .hud > div, .scroll-cue"),
   ...pick(".top .brand > *, .top nav a > span, .top .lang", { fixed: true })
 ];
 const repelChars =[...document.querySelectorAll("[data-repel]")].map(el => splitChars(el));
@@ -145,7 +138,7 @@ async function boot() {
   const fonts = document.fonts?.ready ?? Promise.resolve();
   let fontsDone = false; fonts.then(() => fontsDone = true);
   await new Promise(res => (function tick(now) {
-    const p = clamp((now - start) / 1200);
+    const p = clamp((now - start) / 700);
     const shown = fontsDone ? p : Math.min(p, .9);
     count.textContent = String(Math.round(shown * 100)).padStart(3, "0");
     loader.style.setProperty("--p", shown);
@@ -153,7 +146,7 @@ async function boot() {
   })(start));
   loader.classList.add("done");
   document.body.classList.add("ready");
-  setTimeout(() => { loader.classList.add("gone"); document.body.classList.add("settled"); measure(); }, 1500);
+  setTimeout(() => { loader.classList.add("gone"); document.body.classList.add("settled"); measure(); }, 1100);
 }
 
 // Scroll-Schleife
