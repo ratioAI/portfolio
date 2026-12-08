@@ -56,7 +56,7 @@ function render() {
   const rows = PROJECTS.map((p, i) => ({ p, html: rowHtml(p, i) }));
   $("index-list").innerHTML = rows.filter(r => r.p.featured).map(r => r.html).join("");
   $("more-list").innerHTML = rows.filter(r => !r.p.featured).map(r => r.html).join("");
-  $("preview-inner").innerHTML = previewHtml();
+  if (previewReady) $("preview-inner").innerHTML = previewHtml();
   orbit.innerHTML = PROJECTS.map(p => `<i style="--c:${p.color}"></i>`).join("");
   $("hud-n").textContent = String(PROJECTS.length).padStart(2, "0");
   document.querySelectorAll(".row").forEach(r => rowObserver.observe(r));
@@ -267,20 +267,26 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-// Projektliste: Vorschaubild folgt dem Cursor
-const list = $("index-list"), preview = $("preview");
+// Projektliste: Vorschaubild folgt dem Cursor über jeder Zeile beider Listen.
+// Die Bilder kommen erst beim ersten Hover dazu, auf Touch-Geräten nie.
+const indexSection = $("index"), preview = $("preview");
+let previewReady = false;
+function ensurePreview() {
+  if (previewReady) return;
+  previewReady = true;
+  $("preview-inner").innerHTML = previewHtml();
+}
 if (finePointer && !reducedMotion) {
   const pv = { x: 0, y: 0, tx: 0, ty: 0 };
-  list.addEventListener("pointermove", e => {
+  indexSection.addEventListener("pointermove", e => {
     pv.tx = e.clientX; pv.ty = e.clientY;
-    // Das Vorschaubild erscheint nur über dem Planeten am Zeilenanfang
-    const num = e.target.closest(".row-dot");
-    preview.classList.toggle("show", !!num);
-    if (!num) return;
-    const i = num.closest("a[data-i]").dataset.i;
-    preview.querySelectorAll("[data-i]").forEach(el => el.classList.toggle("active", el.dataset.i === i));
+    const row = e.target.closest("a[data-i]");
+    preview.classList.toggle("show", !!row);
+    if (!row) return;
+    ensurePreview();
+    preview.querySelectorAll("[data-i]").forEach(el => el.classList.toggle("active", el.dataset.i === row.dataset.i));
   });
-  list.addEventListener("pointerleave", () => preview.classList.remove("show"));
+  indexSection.addEventListener("pointerleave", () => preview.classList.remove("show"));
   (function loop() {
     const px = pv.x, py = pv.y;
     pv.x = lerp(pv.x, pv.tx, .1); pv.y = lerp(pv.y, pv.ty, .1);
