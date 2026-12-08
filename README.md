@@ -11,6 +11,18 @@ python -m http.server 8000
 ```
 Dann im Browser http://localhost:8000 öffnen. Alternativ in VS Code die Erweiterung „Live Server“.
 
+## Tests
+Die Seite selbst braucht kein Node. Node (ab Version 20) wird nur für die Tests gebraucht:
+
+```
+npm install
+npx playwright install chromium
+npm test            # alles
+npm run test:unit   # Daten und HTML, ohne Browser (node --test)
+npm run test:e2e    # im Browser: Desktop, Handy, reduzierte Bewegung (Playwright)
+```
+`tests/serve.mjs` startet dabei einen kleinen Webserver, der sich wie GitHub Pages verhält. Wer ein installiertes Chrome nutzen will, setzt `CHROME_PATH`. Bei jedem Push laufen die Tests und eine Linkprüfung als GitHub Action (`.github/workflows/checks.yml`).
+
 ## Aufbau
 - `index.html`  Struktur und Texte
 - `style.css`   Aussehen, auch für Impressum und Datenschutz
