@@ -1,6 +1,6 @@
 import { PROJECTS } from "./data.js";
 import { createBlackHole, createSky } from "./blackhole.js";
-import { lerp, clamp, splitChars, scramble, initCursor, magnetic, repel, horizon, tilt } from "./fx.js";
+import { lerp, clamp, splitChars, scramble, initCursor, magnetic, repel, horizon, tilt, createTicker } from "./fx.js";
 
 // Einstellungen und Hilfen
 const $ = id => document.getElementById(id);
@@ -10,6 +10,8 @@ const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 let lang = "de";
 const t = v => typeof v === "string" ? v : v[lang];
+// Ein gemeinsamer Takt für alle Animationen. Schläft er ein, hält auch der Sternenhimmel an.
+const ticker = createTicker({ onIdle: () => sky?.stop() });
 const fmt = (n, d = 1) => n.toLocaleString(lang === "de" ? "de-DE" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 // Inhalte erzeugen
@@ -62,7 +64,7 @@ function render() {
   document.querySelectorAll(".row").forEach(r => rowObserver.observe(r));
   stopRowRepel.forEach(stop => stop());
   stopRowRepel = finePointer && !reducedMotion
-    ? [...document.querySelectorAll(".row-name")].map(el => repel(splitChars(el), pointer)) : [];
+    ? [...document.querySelectorAll(".row-name")].map(el => repel(splitChars(el), pointer, ticker)) : [];
   measure();
 }
 let stopRowRepel = [];
@@ -90,6 +92,7 @@ function setLang(l, animate) {
     render();
     splitWords();
     if (openId) showProject(openId);
+    ticker.wake();
     try { localStorage.setItem("lang", l); } catch (e) {  }
   };
   if (animate && document.startViewTransition && !reducedMotion) document.startViewTransition(apply);
@@ -153,7 +156,7 @@ async function boot() {
   })(start));
   loader.classList.add("done");
   document.body.classList.add("ready");
-  setTimeout(() => { loader.classList.add("gone"); document.body.classList.add("settled"); measure(); }, 1100);
+  setTimeout(() => { loader.classList.add("gone"); document.body.classList.add("settled"); measure(); ticker.wake(); }, 1100);
 }
 
 // Scroll-Schleife
@@ -264,7 +267,8 @@ function frame(now) {
     passed || openId ? sky.start() : sky.stop();
   }
 
-  requestAnimationFrame(frame);
+  // Im Hero kreisen Planeten und Loch weiter; darunter reicht ein Frame pro Ereignis
+  return y < M.heroH;
 }
 
 // Projektliste: Vorschaubild folgt dem Cursor über jeder Zeile beider Listen.
@@ -287,13 +291,14 @@ if (finePointer && !reducedMotion) {
     preview.querySelectorAll("[data-i]").forEach(el => el.classList.toggle("active", el.dataset.i === row.dataset.i));
   });
   indexSection.addEventListener("pointerleave", () => preview.classList.remove("show"));
-  (function loop() {
+  // Die Vorschau zieht dem Cursor nach, bis sie ihn eingeholt hat
+  ticker.add(() => {
     const px = pv.x, py = pv.y;
     pv.x = lerp(pv.x, pv.tx, .1); pv.y = lerp(pv.y, pv.ty, .1);
     const vx = pv.x - px;
     preview.style.transform = `translate(${pv.x + 56}px,${pv.y - preview.offsetHeight / 2}px) rotate(${clamp(vx * .35, -12, 12)}deg) skewX(${clamp(-vx * .25, -10, 10)}deg)`;
-    requestAnimationFrame(loop);
-  })();
+    return Math.abs(pv.tx - pv.x) + Math.abs(pv.ty - pv.y) > .5;
+  });
 }
 // Projektansicht
 const detail = $("detail"), detailBody = $("detail-body");
@@ -358,13 +363,18 @@ lightbox.addEventListener("click", () => lightbox.close());
 lightbox.addEventListener("wheel", () => lightbox.close(), { passive: true });
 lightbox.addEventListener("close", () => { if (hadCursor) root.classList.add("has-cursor"); });
 
-// Die Erde läuft mit rund 29,78 km/s um die Sonne
+// Die Erde läuft mit rund 29,78 km/s um die Sonne. Gezählt wird nur, solange der Satz sichtbar ist.
 const arrived = performance.now();
-setInterval(() => {
+function updateEarth() {
   const km = (performance.now() - arrived) / 1000 * 29.78;
   $("earth-de").textContent = Math.round(km).toLocaleString("de-DE");
   $("earth-en").textContent = Math.round(km).toLocaleString("en-US");
-}, 100);
+}
+let earthTimer = 0;
+new IntersectionObserver(([e]) => {
+  clearInterval(earthTimer);
+  if (e.isIntersecting) { updateEarth(); earthTimer = setInterval(updateEarth, 100); }
+}).observe(document.querySelector(".earth"));
 
 // Easter Egg: das weiße Loch
 const egg = { charge: 0, s: 0, v: 0, white: 0, until: 0 };
@@ -382,29 +392,34 @@ addEventListener("wheel", e => { if (e.deltaY < 0) pushUp(-e.deltaY / 900); }, {
 let touchY = 0;
 addEventListener("touchstart", e => touchY = e.touches[0].clientY, { passive: true });
 addEventListener("touchmove", e => { const dy = e.touches[0].clientY - touchY; touchY = e.touches[0].clientY; if (dy > 0) pushUp(dy / 500); }, { passive: true });
-(function eggLoop() {
+ticker.add(now => {
   egg.charge *= .985;
   const target = egg.charge * .05;
   egg.v = (egg.v + (target - egg.s) * .08) * .86;
   egg.s += egg.v;
-  egg.white = lerp(egg.white, performance.now() < egg.until ? 1 : 0, .05);
+  egg.white = lerp(egg.white, now < egg.until ? 1 : 0, .05);
   bh?.setWhite(egg.white);
-  requestAnimationFrame(eggLoop);
-})();
+  return egg.charge > .001 || Math.abs(egg.s) > .0005 || Math.abs(egg.v) > .0005 || egg.white > .001 || now < egg.until;
+});
 
 addEventListener("pointermove", e => {
   const x = e.clientX / innerWidth * 2 - 1, y = 1 - e.clientY / innerHeight * 2;
   bh?.setPointer(x, y); sky?.setPointer(x, y);
 }, { passive: true });
 
+// Ereignisse, die den Takt wecken
+for (const type of ["scroll", "pointermove", "resize", "wheel", "touchmove", "hashchange"])
+  addEventListener(type, ticker.wake, { passive: true });
+detail.addEventListener("scroll", ticker.wake, { passive: true });
+
 // Start
 let pointer = { x: -999, y: -999 };
 if (finePointer && !reducedMotion) {
-  pointer = initCursor();
+  pointer = initCursor(ticker);
   magnetic();
   tilt(detailBody);
-  repelChars.forEach(chars => repel(chars, pointer));
+  repelChars.forEach(chars => repel(chars, pointer, ticker));
 }
 boot();
 syncToHash();
-requestAnimationFrame(frame);
+ticker.add(frame);

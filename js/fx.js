@@ -1,6 +1,34 @@
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
+// Gemeinsamer Takt: eine einzige requestAnimationFrame-Schleife für alle Effekte.
+// Jeder Schritt meldet, ob er noch Frames braucht. Braucht zwei Frames lang keiner mehr einen,
+// schläft die Schleife bis zum nächsten wake(), etwa durch Scrollen oder Mausbewegung.
+export function createTicker({ onWake = () => {}, onIdle = () => {} } = {}) {
+  const steps = new Set();
+  let running = false, quiet = 0;
+  function tick(now) {
+    let busy = false;
+    for (const step of [...steps]) if (step(now)) busy = true;
+    quiet = busy ? 0 : quiet + 1;
+    if (quiet >= 2) { running = false; onIdle(); return; }
+    requestAnimationFrame(tick);
+  }
+  function wake() {
+    quiet = 0;
+    if (running) return;
+    running = true;
+    onWake();
+    requestAnimationFrame(tick);
+  }
+  function add(step) {
+    steps.add(step);
+    wake();
+    return () => steps.delete(step);
+  }
+  return { add, wake };
+}
+
 // Buchstaben zerlegen
 export function splitChars(el) {
   const text = el.textContent;
@@ -31,7 +59,7 @@ export function scramble(el, duration = 700) {
 }
 
 // Eigener Cursor
-export function initCursor() {
+export function initCursor(ticker) {
   const root = document.documentElement;
   root.classList.add("has-cursor");
   const dot = document.querySelector(".cursor-dot"), ring = document.querySelector(".cursor-ring");
@@ -47,17 +75,19 @@ export function initCursor() {
     p.x = e.clientX; p.y = e.clientY;
     dot.style.transform = `translate(${p.x}px,${p.y}px)`;
     update(e.target);
+    ticker.wake();
   }, { passive: true });
   addEventListener("scroll", () => update(document.elementFromPoint(p.x, p.y)), { passive: true });
   addEventListener("pointerdown", () => root.classList.add("c-down"));
   addEventListener("pointerup", () => root.classList.remove("c-down"));
   document.addEventListener("pointerleave", () => { ring.style.opacity = dot.style.opacity = 0; });
   document.addEventListener("pointerenter", () => { ring.style.opacity = dot.style.opacity = 1; });
-  (function loop() {
+  // Der Ring zieht dem Punkt nach, bis er ihn eingeholt hat
+  ticker.add(() => {
     p.rx = lerp(p.rx, p.x, .12); p.ry = lerp(p.ry, p.y, .12);
     ring.style.transform = `translate(${p.rx}px,${p.ry}px)`;
-    requestAnimationFrame(loop);
-  })();
+    return Math.abs(p.rx - p.x) + Math.abs(p.ry - p.y) > .1;
+  });
   return p;
 }
 
@@ -79,7 +109,7 @@ export function magnetic(selector = "[data-magnetic]", strength = .3) {
 }
 
 // Buchstaben weichen aus
-export function repel(chars, pointer, parent = chars[0].parentElement) {
+export function repel(chars, pointer, ticker, parent = chars[0].parentElement) {
   const parts = chars.map(el => ({ el, x: 0, y: 0, vx: 0, vy: 0, cx: 0, cy: 0 }));
   const measure = () => parts.forEach(p => {
     const r = p.el.getBoundingClientRect();
@@ -88,29 +118,34 @@ export function repel(chars, pointer, parent = chars[0].parentElement) {
   measure(); addEventListener("resize", measure);
   parent.addEventListener("transitionend", measure);
   const RADIUS = 160, FORCE = 2600, K = .09, D = .78;
-  let visible = false, running = true, dirty = false;
+  let visible = false, dirty = false;
   const onScroll = () => dirty = true;
   addEventListener("scroll", onScroll, { passive: true });
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) measure(); });
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { measure(); ticker.wake(); } });
   io.observe(parent);
-  (function loop() {
-    if (!running) return;
-    if (visible && dirty) { measure(); dirty = false; }
-    if (visible) for (const p of parts) {
+  // Ein Schritt pro Frame; meldet "fertig", sobald kein Buchstabe sich mehr bewegt
+  const off = ticker.add(() => {
+    if (!visible) return false;
+    if (dirty) { measure(); dirty = false; }
+    let moving = false;
+    for (const p of parts) {
       const dx = p.cx + p.x - pointer.x, dy = p.cy + p.y - scrollY - pointer.y;
       const d2 = dx * dx + dy * dy;
       if (d2 < RADIUS * RADIUS) {
-        const d = Math.sqrt(d2) || 1, f = FORCE / (d2 + 900);
+        // Die Kraft läuft zum Rand hin weich auf null aus; ein harter Schnitt ließe Buchstaben am Rand ewig pendeln
+        const fade = (1 - d2 / (RADIUS * RADIUS)) ** 2;
+        const d = Math.sqrt(d2) || 1, f = FORCE / (d2 + 900) * fade;
         p.vx += dx / d * f; p.vy += dy / d * f;
       }
       p.vx = (p.vx - p.x * K) * D; p.vy = (p.vy - p.y * K) * D;
       p.x += p.vx; p.y += p.vy;
+      if (Math.abs(p.vx) + Math.abs(p.vy) > .01) moving = true;
       p.el.style.transform = Math.abs(p.x) + Math.abs(p.y) < .05 ? "" :
         `translate(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px) rotate(${(p.x * .25).toFixed(2)}deg)`;
     }
-    requestAnimationFrame(loop);
-  })();
-  return () => { running = false; io.disconnect(); removeEventListener("resize", measure); removeEventListener("scroll", onScroll); };
+    return moving;
+  });
+  return () => { off(); io.disconnect(); removeEventListener("resize", measure); removeEventListener("scroll", onScroll); };
 }
 
 // Ereignishorizont: wächst vom Punkt aus über den Bildschirm oder zieht sich dorthin zusammen
