@@ -2,14 +2,12 @@ const VERT = `
 attribute vec2 a_pos;
 void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`;
 
-const FRAG = `
+const SKY = `
 precision highp float;
 uniform vec2  u_res;      // Größe des Canvas in Pixeln
 uniform float u_time;     // Sekunden seit Start
-uniform float u_fall;
-uniform vec2  u_center;
 uniform vec2  u_cursor;
-uniform float u_white;
+const float LENS = 0.0011;
 
 // ---------- Zufall und Rauschen ----------
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -41,6 +39,17 @@ vec3 sky(vec2 q) {
   c += vec3(0.06, 0.07, 0.18) * pow(fbm(q * 1.6 + vec2(4.0, 1.0)), 3.0) + vec3(0.18, 0.09, 0.04) * pow(fbm(q * 2.3 - 7.0), 4.0) * 0.6;
   return c;
 }
+
+vec2 bend(vec2 uv) {
+  vec2 pc = uv - u_cursor; float rc = max(length(pc), 1e-4);
+  return pc / rc * (LENS / rc);
+}
+`;
+
+const HOLE = SKY + `
+uniform float u_fall;
+uniform vec2  u_center;
+uniform float u_white;
 
 vec3 diskShade(float R, float side, float ang, float rs) {
   float rin = rs * 1.6, rout = rs * 4.4;
@@ -82,8 +91,7 @@ void main() {
   // Lichtablenkung durch das Loch
   float rE = rs * 1.85;
   vec2 q = p - p / r * (rE * rE * (1.0 - 2.0 * u_white) / r);
-  vec2 pc = uv - u_cursor; float rc = max(length(pc), 1e-4);
-  q -= pc / rc * (0.0011 / rc) * (1.0 - fall);
+  q -= bend(uv) * (1.0 - fall);
 
   float t = u_time * 0.006 + fall * 0.6;
   vec2 qs = mat2(cos(t), -sin(t), sin(t), cos(t)) * q;
@@ -118,7 +126,21 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-export function createBlackHole(canvas) {
+const STARS = SKY + `
+uniform float u_shift;
+
+void main() {
+  vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
+  vec2 q = uv - bend(uv);
+  float rc = length(uv - u_cursor);
+  vec3 col = sky((q + vec2(u_time * 0.002, 7.0 - u_shift)) * 1.3);
+  // Verstärkung am Einsteinring des Cursors
+  col *= clamp(1.0 / max(abs(1.0 - pow(LENS / max(rc * rc, 1e-6), 2.0)), 0.25), 1.0, 2.0);
+  col *= 1.0 - 0.3 * dot(uv, uv);
+  gl_FragColor = vec4(vec3(0.012, 0.016, 0.04) + 1.0 - exp(-col * 1.25), 1.0);
+}`;
+
+function createScene(canvas, frag, names, quality, update) {
   const gl = canvas.getContext("webgl", { antialias: false, powerPreference: "high-performance" });
   if (!gl) return null;
 
@@ -131,7 +153,7 @@ export function createBlackHole(canvas) {
   const prog = gl.createProgram();
   try {
     gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, frag));
   } catch (e) { console.warn("Shader:", e.message); return null; }
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
@@ -144,11 +166,11 @@ export function createBlackHole(canvas) {
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
-  const U = name => gl.getUniformLocation(prog, name);
-  const u = { res: U("u_res"), time: U("u_time"), fall: U("u_fall"), center: U("u_center"), cursor: U("u_cursor"), white: U("u_white") };
-
-  const state = { fall: 0, white: 0, mx: 0, my: 0, sx: 0, sy: 0, running: false, raf: 0, t0: performance.now() };
-  const scale = Math.min(devicePixelRatio || 1, 1.5) * (innerWidth < 700 ? 0.6 : 0.75);
+  const u = Object.fromEntries(["res", "time", "cursor", ...names].map(n => [n, gl.getUniformLocation(prog, "u_" + n)]));
+  const pointer = { x: -9, y: -9, sx: -9, sy: -9 };
+  const scale = Math.min(devicePixelRatio || 1, 1.5) * quality;
+  const t0 = performance.now();
+  let running = false, raf = 0;
 
   function resize() {
     canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale));
@@ -156,29 +178,50 @@ export function createBlackHole(canvas) {
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
   function frame(now) {
-    state.sx += (state.mx - state.sx) * 0.06;
-    state.sy += (state.my - state.sy) * 0.06;
+    pointer.sx += (pointer.x - pointer.sx) * 0.06;
+    pointer.sy += (pointer.y - pointer.sy) * 0.06;
     const m = Math.min(canvas.width, canvas.height);
-    // Mausposition (-1..1) in Shader-Koordinaten umrechnen
-    const cx = state.sx * canvas.width / 2 / m, cy = state.sy * canvas.height / 2 / m;
     gl.uniform2f(u.res, canvas.width, canvas.height);
-    gl.uniform1f(u.time, (now - state.t0) / 1000);
-    gl.uniform1f(u.fall, state.fall);
-    gl.uniform1f(u.white, state.white);
-    gl.uniform2f(u.center, -cx * 0.05, -cy * 0.05);
-    gl.uniform2f(u.cursor, cx, cy);
+    gl.uniform1f(u.time, (now - t0) / 1000);
+    // Mausposition (-1..1) in Shader-Koordinaten
+    gl.uniform2f(u.cursor, pointer.sx * canvas.width / 2 / m, pointer.sy * canvas.height / 2 / m);
+    update(gl, u, pointer, m);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
-    if (state.running) state.raf = requestAnimationFrame(frame);
+    if (running) raf = requestAnimationFrame(frame);
   }
   resize();
-  addEventListener("resize", resize);
+  addEventListener("resize", () => { resize(); if (!running) frame(performance.now()); });
 
   return {
+    pointer,
+    setPointer(x, y) { pointer.x = x; pointer.y = y; },
+    renderOnce() { frame(performance.now()); },
+    start() { if (!running) { running = true; raf = requestAnimationFrame(frame); } },
+    stop() { running = false; cancelAnimationFrame(raf); }
+  };
+}
+
+export function createBlackHole(canvas) {
+  const state = { fall: 0, white: 0 };
+  // Das Loch weicht dem Cursor leicht aus
+  const center = (p, size) => p * size * .025;
+  const scene = createScene(canvas, HOLE, ["fall", "center", "white"], innerWidth < 700 ? 0.6 : 0.75, (gl, u, p, m) => {
+    gl.uniform1f(u.fall, state.fall);
+    gl.uniform1f(u.white, state.white);
+    gl.uniform2f(u.center, -center(p.sx, canvas.width) / m, -center(p.sy, canvas.height) / m);
+  });
+  if (!scene) return null;
+  Object.assign(scene.pointer, { x: 0, y: 0, sx: 0, sy: 0 });
+  return {
+    ...scene,
     setFall(v) { state.fall = v; },
     setWhite(v) { state.white = v; },
-    setPointer(x, y) { state.mx = x; state.my = y; },
-    renderOnce() { frame(performance.now()); },
-    start() { if (!state.running) { state.running = true; state.raf = requestAnimationFrame(frame); } },
-    stop() { state.running = false; cancelAnimationFrame(state.raf); }
+    offset() { return { x: -center(scene.pointer.sx, canvas.clientWidth), y: center(scene.pointer.sy, canvas.clientHeight) }; }
   };
+}
+
+export function createSky(canvas) {
+  let shift = 0;
+  const scene = createScene(canvas, STARS, ["shift"], 1, (gl, u) => gl.uniform1f(u.shift, shift));
+  return scene && { ...scene, setShift(v) { shift = v; } };
 }
