@@ -31,26 +31,22 @@ test("Über mich bleibt lesbar", async ({ page }) => {
   await expect(page.locator(".manifest-text .ch")).toHaveCount(0);
 });
 
-test("Ladebildschirm ist kurz", async ({ page }) => {
-  // Zeitpunkte von "ready" und "settled" mitschreiben; gemessen wird die Dauer der Abblende,
-  // damit langsame Rechner (CI ohne Grafikkarte) das Ergebnis nicht verfälschen
-  await page.addInitScript(() => {
-    window.__t = {};
-    new MutationObserver(() => {
-      for (const c of ["ready", "settled"])
-        if (document.body?.classList.contains(c) && !(c in window.__t)) window.__t[c] = performance.now();
-    }).observe(document, { attributes: true, subtree: true, attributeFilter: ["class"] });
-  });
+test("Kein Ladebildschirm: die Rolle ist sofort lesbar", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#loader")).toHaveCount(0);
+  await expect(page.locator(".hero .role .de")).toBeVisible();
+});
+
+test("Projekte beginnen spätestens nach zwei Bildschirmhöhen", async ({ page }, info) => {
+  test.skip(info.project.name === "reduced");
   await gotoReady(page);
-  const t = await page.evaluate(() => window.__t);
-  // Soll 1100 ms; ausgelastete Rechner feuern Timer etwas später. Das alte Timing (1500 ms) fällt trotzdem sicher durch
-  expect(t.settled - t.ready).toBeLessThan(1450);
+  const top = await page.locator("#index").evaluate(el => el.offsetTop);
+  expect(top).toBeLessThanOrEqual(2 * page.viewportSize().height);
 });
 
 test("Reduzierte Bewegung: sofort alles sichtbar", async ({ page }, info) => {
   test.skip(info.project.name !== "reduced");
   await page.goto("/");
-  await expect(page.locator("#loader")).toBeHidden();
   await expect(page.locator(".hero .role .de")).toBeVisible();
   await expect(page.locator(".manifest-text.de")).toBeVisible();
 });

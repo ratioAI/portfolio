@@ -27,10 +27,15 @@ test("noscript nennt alle Projekte in derselben Reihenfolge", async () => {
   assert.deepEqual(names, PROJECTS.map(p => typeof p.name === "string" ? p.name : p.name.de));
 });
 
-test("Statische Projektanzahl stimmt", async () => {
-  const n = String(PROJECTS.length).padStart(2, "0");
-  assert.match(await read("index.html"), new RegExp(`id="hud-n">${n}<`));
+test("Zahlen im ersten Bildschirm stimmen mit den Projektdaten", async () => {
+  const html = await read("index.html");
+  const withCode = PROJECTS.filter(p => p.links.some(([label]) => label === "GitHub")).length;
+  assert.match(html, new RegExp(`id="hud-projects">${PROJECTS.length}<`));
+  assert.match(html, new RegExp(`id="hud-open">${withCode}<`));
 });
+
+test("Kein Ladebildschirm im HTML", async () =>
+  assert.doesNotMatch(await read("index.html"), /loader/));
 
 test("Beschreibung nennt die Rolle", async () => {
   const html = await read("index.html");

@@ -13,7 +13,6 @@ let lang = "de";
 const t = v => typeof v === "string" ? v : v[lang];
 // Ein gemeinsamer Takt für alle Animationen. Schläft er ein, hält auch der Sternenhimmel an.
 const ticker = createTicker({ onIdle: () => sky?.stop() });
-const fmt = (n, d = 1) => n.toLocaleString(lang === "de" ? "de-DE" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 // Inhalte erzeugen
 function rowHtml(p, i) {
@@ -62,7 +61,6 @@ function previewHtml() {
 function render() {
   $("index-list").innerHTML = PROJECTS.map(rowHtml).join("");
   if (previewReady) $("preview-inner").innerHTML = previewHtml();
-  $("hud-n").textContent = String(PROJECTS.length).padStart(2, "0");
   document.querySelectorAll(".row").forEach(r => rowObserver.observe(r));
   stopRowRepel.forEach(stop => stop());
   stopRowRepel = finePointer && !reducedMotion
@@ -125,7 +123,7 @@ function measureFly() {
   }
 }
 
-// Ladebildschirm und Start
+// Start
 const nameChars = [...document.querySelectorAll(".name [data-split]")].flatMap(splitChars);
 nameChars.forEach((c, i) => c.firstChild.style.transitionDelay = `${i * 45}ms`);
 
@@ -140,6 +138,7 @@ const repelChars =[...document.querySelectorAll("[data-repel]")].map(el => split
 const bh = createBlackHole($("bh")), sky = createSky($("sky"));
 if (!bh || !sky) root.classList.add("no-webgl");
 
+const FONT_WAIT_MS = 500, NAME_RISE_MS = 1100;
 async function boot() {
   let saved = null;
   try { saved = localStorage.getItem("lang"); } catch (e) {  }
@@ -147,19 +146,10 @@ async function boot() {
 
   if (reducedMotion) { document.body.classList.add("ready", "settled"); bh?.renderOnce(); sky?.renderOnce(); measure(); return; }
   bh?.start();
-  const loader = $("loader"), count = $("loader-count"), start = performance.now();
-  const fonts = document.fonts?.ready ?? Promise.resolve();
-  let fontsDone = false; fonts.then(() => fontsDone = true);
-  await new Promise(res => (function tick(now) {
-    const p = clamp((now - start) / 700);
-    const shown = fontsDone ? p : Math.min(p, .9);
-    count.textContent = String(Math.round(shown * 100)).padStart(3, "0");
-    loader.style.setProperty("--p", shown);
-    shown >= 1 ? res() : requestAnimationFrame(tick);
-  })(start));
-  loader.classList.add("done");
+  // Kurz auf die Schriften warten, damit der Name nicht in der Ersatzschrift aufsteigt
+  await Promise.race([document.fonts?.ready, new Promise(done => setTimeout(done, FONT_WAIT_MS))]);
   document.body.classList.add("ready");
-  setTimeout(() => { loader.classList.add("gone"); document.body.classList.add("settled"); measure(); ticker.wake(); }, 1100);
+  setTimeout(() => { document.body.classList.add("settled"); measure(); ticker.wake(); }, NAME_RISE_MS);
 }
 
 // Scroll-Schleife
@@ -214,10 +204,7 @@ function frame(now) {
   // --- Fall ins schwarze Loch ---
   const fall = reducedMotion ? 0 : clamp(y / Math.max(1, M.heroH - vh));
   if (bh) { bh.setFall(fall); fall >= .999 || y > M.heroH ? bh.stop() : !reducedMotion && bh.start(); }
-  const r = 1 + 39 * (1 - fall) ** 2;
   if (y < M.heroH) moveOrbit(now, fall);
-  $("hud-r").textContent = `${fmt(r)} rₛ`;
-  $("hud-t").textContent = r < 1.02 ? "∞" : `${fmt(1 / Math.sqrt(1 - 1 / r), 2)}×`;
   if (document.body.classList.contains("settled") && !reducedMotion) {
     const back = clamp((y - (M.heroH - vh)) / (vh * .4));
     for (const it of fallItems) {
