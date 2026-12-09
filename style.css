@@ -154,6 +154,8 @@ html[data-lang="de"] .en,html[data-lang="en"] .de{display:none !important}
 .name-line{clip-path:inset(-20% -10% 0 -10%)}
 .settled .name-line{clip-path:none}
 
+/* Rolle steht direkt über der Tagline, damit sie im ersten Bildschirm liegt */
+.role{position:absolute;left:var(--pad);bottom:calc(var(--pad) + 108px);font:500 13px var(--mono);letter-spacing:.06em;color:var(--disk)}
 .tagline{position:absolute;left:var(--pad);bottom:calc(var(--pad) + 64px);font:300 clamp(1.1rem,1.6vw,1.5rem) var(--display);letter-spacing:-.01em}
 .hud{position:absolute;bottom:var(--pad);margin:0;display:flex;gap:28px;font:400 11px var(--mono);text-transform:uppercase;letter-spacing:.08em}
 .hud-left{left:var(--pad)}
@@ -201,12 +203,21 @@ html[data-lang="de"] .en,html[data-lang="en"] .de{display:none !important}
 .row-name{display:block;font:300 clamp(2.2rem,6vw,5.6rem)/1 var(--display);letter-spacing:-.04em}
 .row-name .ch{transition:color .3s}
 .row-name .ch:hover{color:var(--c)}
+.row-text{display:block;min-width:0}
+.row-line{display:block;margin-top:10px;font:400 clamp(.95rem,1.2vw,1.1rem)/1.4 var(--body);color:var(--muted);letter-spacing:0}
 .row-meta{text-align:right;font:400 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;line-height:1.7}
 .row-meta b{display:block;color:var(--text);font-weight:400}
 /* Die anderen Zeilen treten zurück, wenn eine aktiv ist */
 .index-list:hover .row a{opacity:.28;transition:opacity .4s}
 .index-list .row a:hover{opacity:1}
 .js .row a{transition:opacity .4s}
+/* Weitere Projekte: kleinere Zeilen unter den Highlights; ohne JS bleibt die Liste leer, also auch kein Label */
+.more-label{display:none;margin-top:12vh}
+.js .more-label{display:block}
+.index-list.more{margin-top:24px}
+.more .row-name{font-size:clamp(1.5rem,3vw,2.6rem)}
+.more .row a{padding:14px 0}
+.more .row-line{margin-top:4px}
 /* Vorschaubild am Cursor */
 .preview{position:fixed;left:0;top:0;width:min(20vw,280px);aspect-ratio:16/10;z-index:60;pointer-events:none;will-change:transform}
 .preview-inner{position:absolute;inset:0;border-radius:6px;overflow:hidden;clip-path:circle(0% at 50% 50%);transition:clip-path .7s var(--ease);background:var(--panel)}
@@ -233,6 +244,9 @@ html.locked{overflow:hidden}
 .panel ul{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;color:var(--muted);font-size:.97rem}
 .panel li{padding-left:20px;position:relative}
 .panel li::before{content:"";position:absolute;left:0;top:.75em;width:10px;height:1px;background:var(--c)}
+.panel .hard{margin-top:20px;max-width:46ch;font-size:.97rem}
+.panel .hard b{display:block;margin-bottom:6px;font:400 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--c)}
+.panel .note{margin-top:24px;font:400 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .stack{display:flex;flex-wrap:wrap;gap:6px;margin-top:24px}
 .stack span{font:400 12px var(--mono);border:1px solid var(--line);padding:3px 10px;border-radius:999px;color:var(--text)}
 .plinks{display:flex;gap:22px;margin-top:24px}
@@ -330,6 +344,7 @@ footer a:hover{color:var(--text)}
   .hud-right{display:none}
   .scroll-cue{display:none}
   .tagline{bottom:calc(var(--pad) + 70px)}
+  .role{bottom:calc(var(--pad) + 108px);font-size:12px;letter-spacing:.02em}
   .row a{grid-template-columns:40px minmax(0,1fr);gap:14px}
   .row-meta{grid-column:2;text-align:left}
   .preview{display:none}
