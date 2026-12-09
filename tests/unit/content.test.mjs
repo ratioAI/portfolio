@@ -17,6 +17,11 @@ test("Einzeiler auf Deutsch und Englisch, höchstens 60 Zeichen", () => {
   }
 });
 
+test("Punkte sagen, was die Tests absichern, statt sie zu zählen", () => {
+  for (const p of PROJECTS) for (const l of ["de", "en"]) for (const point of p.points[l])
+    assert.doesNotMatch(point, /\d+\+?\s+tests/i, `${p.id} ${l}`);
+});
+
 test("Ohne Link gibt es einen Hinweis", () => {
   for (const p of PROJECTS) assert.ok(p.links.length || (p.note?.de && p.note?.en), p.id);
 });
