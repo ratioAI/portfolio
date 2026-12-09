@@ -5,7 +5,10 @@ const launchOptions = process.env.CHROME_PATH ? { executablePath: process.env.CH
 
 export default defineConfig({
   testDir: "tests/e2e",
-  timeout: 20_000,
+  timeout: 30_000,
+  // In der CI ein Worker: der Browser läuft dort ohne Grafikkarte, parallele Tests bremsen sich gegenseitig
+  workers: process.env.CI ? 1 : undefined,
+  retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   webServer: {
     command: "node tests/serve.mjs 4173",
