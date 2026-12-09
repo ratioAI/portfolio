@@ -163,6 +163,21 @@ test("Im Hero läuft die Animation weiter", async ({ page }, info) => {
   expect(await page.evaluate(() => window.__frames)).toBeGreaterThan(5);
 });
 
+test("Planeten ziehen sichtbar ihre Bahnen", async ({ page }, info) => {
+  test.skip(info.project.name === "reduced");
+  await gotoReady(page);
+  const snap = () => page.evaluate(() => {
+    const c = document.getElementById("orbit"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let lit = 0, sum = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i]) { lit++; sum += i * d[i]; }
+    return { lit, sum };
+  });
+  const before = await snap();
+  expect(before.lit).toBeGreaterThan(500);
+  await page.waitForTimeout(500);
+  expect((await snap()).sum).not.toBe(before.sum);
+});
+
 test.describe("ohne JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("Rolle und alle Projekte lesbar", async ({ page }) => {
