@@ -12,7 +12,7 @@ python -m http.server 8000
 Dann im Browser http://localhost:8000 öffnen. Alternativ in VS Code die Erweiterung „Live Server“.
 
 ## Tests
-Die Seite selbst braucht kein Node. Node (ab Version 20) wird nur für die Tests gebraucht:
+Die Seite selbst braucht kein Node. Node (ab Version 22) wird nur für die Tests gebraucht:
 
 ```
 npm install
