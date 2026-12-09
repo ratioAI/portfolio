@@ -73,18 +73,6 @@ html[data-lang="de"] .en,html[data-lang="en"] .de{display:none !important}
 
 /* Ebenen über der Seite */
 
-.loader{position:fixed;inset:0;z-index:150;pointer-events:none;display:none}
-.js .loader{display:block}
-.loader-half{position:absolute;left:0;right:0;height:50.5%;background:var(--void);transition:transform 1.1s var(--ease-io)}
-.loader-half.top{top:0}
-.loader-half.bottom{bottom:0}
-.loader-count{position:absolute;left:var(--pad);bottom:var(--pad);font:500 clamp(48px,9vw,120px)/1 var(--mono);color:var(--text);letter-spacing:-.04em;transition:opacity .4s}
-.loader-horizon{position:absolute;left:0;top:50%;height:1px;width:100%;background:var(--disk);transform:scaleX(var(--p,0));transform-origin:left;box-shadow:0 0 18px 1px rgba(255,178,94,.7);transition:opacity .5s .3s}
-.loader.done .loader-half.top{transform:translateY(-101%)}
-.loader.done .loader-half.bottom{transform:translateY(101%)}
-.loader.done .loader-count,.loader.done .loader-horizon{opacity:0}
-.loader.gone{display:none}
-
 .grain{position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.06;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation:grain 1s steps(8) infinite}
@@ -131,7 +119,7 @@ html[data-lang="de"] .en,html[data-lang="en"] .de{display:none !important}
 .lang button[aria-pressed="true"]{opacity:1}
 
 /* Einstieg */
-.hero{position:relative;height:220vh}
+.hero{position:relative;height:150vh}
 .hero-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;transition:opacity .8s}
 .hero.passed .hero-pin{opacity:0}
 #bh,.hero-fallback{position:absolute;inset:0;width:100%;height:100%}
@@ -174,7 +162,7 @@ html[data-lang="de"] .en,html[data-lang="en"] .de{display:none !important}
 .manifest-text .w{display:inline-block;white-space:nowrap}
 .manifest-text .ch{transition:color .3s}
 .manifest-text .ch:hover{color:var(--disk)}
-.js .manifest{position:relative;z-index:2;height:150vh;margin-top:-100vh;pointer-events:none}
+.js .manifest{position:relative;z-index:2;height:120vh;margin-top:-100vh;pointer-events:none}
 .js .manifest.out{pointer-events:auto}
 .js .manifest-pin{position:sticky;top:0;height:100vh;height:100svh;padding:0 var(--pad);justify-content:center;overflow:hidden}
 
@@ -210,13 +198,6 @@ html[data-lang="de"] .en,html[data-lang="en"] .de{display:none !important}
 .index-list:hover .row a{opacity:.28;transition:opacity .4s}
 .index-list .row a:hover{opacity:1}
 .js .row a{transition:opacity .4s}
-/* Weitere Projekte: kleinere Zeilen unter den Highlights; ohne JS bleibt die Liste leer, also auch kein Label */
-.more-label{display:none;margin-top:12vh}
-.js .more-label{display:block}
-.index-list.more{margin-top:24px}
-.more .row-name{font-size:clamp(1.5rem,3vw,2.6rem)}
-.more .row a{padding:14px 0}
-.more .row-line{margin-top:4px}
 /* Vorschaubild am Cursor */
 .preview{position:fixed;left:0;top:0;width:min(20vw,280px);aspect-ratio:16/10;z-index:60;pointer-events:none;will-change:transform}
 .preview-inner{position:absolute;inset:0;border-radius:6px;overflow:hidden;clip-path:circle(0% at 50% 50%);transition:clip-path .7s var(--ease);background:var(--panel)}
@@ -345,7 +326,6 @@ footer a:hover{color:var(--text)}
   .top nav{gap:14px}
   .top nav a{font-size:11px}
   .brand span{display:none}
-  .hero{height:170vh}
   .name{font-size:clamp(2rem,10.5vw,4rem);justify-content:flex-start;padding-top:20vh}
   .hud-right{display:none}
   .scroll-cue{display:none}
@@ -365,7 +345,6 @@ footer a:hover{color:var(--text)}
 @media (prefers-reduced-motion:reduce){
   .grain{animation:none}
   .scroll-cue{display:none}
-  .loader{display:none !important}
   .hero{height:100vh}
   .js .name .ch-in{opacity:1;transform:none !important;transition:none}
   .js .manifest{height:auto;margin-top:0;pointer-events:auto}
