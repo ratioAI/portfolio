@@ -48,3 +48,8 @@ test("404, robots und Sitemap sind da", async () => {
   assert.match(await read("robots.txt"), /Sitemap: https:\/\/fink-alexander\.de\/sitemap\.xml/);
   assert.match(await read("404.html"), /href="\/style\.css"/);
 });
+
+test("Jedes Bild der Projekte liegt im Ordner img", async () => {
+  for (const p of PROJECTS) for (const [src] of p.shots)
+    await assert.doesNotReject(readFile(new URL(`../../${src}`, import.meta.url)), `${p.id}: ${src}`);
+});

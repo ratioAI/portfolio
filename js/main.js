@@ -24,6 +24,11 @@ function rowHtml(p, i) {
     </a></li>`;
 }
 const HARD = { de: "Knackpunkt", en: "Hardest part" };
+// Mehrere Handy-Bilder stehen nebeneinander, Formel und Tabelle darunter
+function mediaClass(p) {
+  if (p.shots.filter(s => s[2] === "phone").length > 1) return " phones";
+  return p.shots.length + (p.table ? 1 : 0) > 1 ? " two" : "";
+}
 function panelHtml(p) {
   const points = p.points[lang].map(x => `<li>${esc(x)}</li>`).join("");
   const hard = p.hard ? `<p class="hard pt"><b>${esc(t(HARD))}</b>${esc(t(p.hard))}</p>` : "";
@@ -45,7 +50,7 @@ function panelHtml(p) {
       <div class="stack pt">${p.stack.map(s => `<span>${esc(s)}</span>`).join("")}</div>
       ${links ? `<div class="plinks pt">${links}</div>` : note}
     </div>
-    <div class="media${p.shots.length + (p.table ? 1 : 0) > 1 ? " two" : ""}">${shots}${code ? `<div>${code}${table}</div>` : table}</div>
+    <div class="media${mediaClass(p)}" style="--n:${p.shots.length}">${shots}${code ? `<div>${code}${table}</div>` : table}</div>
   </article>`;
 }
 function previewHtml() {
