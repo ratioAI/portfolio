@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { geodesic, orbitOf, lens, redshift, SHADOW } from "../../js/orbits.js";
+import { PROJECTS } from "../../js/data.js";
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol * Math.abs(b), `${msg}: ${a} statt ${b}`);
 
@@ -43,8 +44,8 @@ test("Instabile Bahnen innerhalb der innersten stabilen Bahn werden abgelehnt", 
 });
 
 test("Jedes Projekt bekommt eine stabile Bahn, die ins Bild passt", () => {
-  for (let i = 0; i < 11; i++) {
-    const o = orbitOf(i, 11);
+  for (let i = 0; i < PROJECTS.length; i++) {
+    const o = orbitOf(i, PROJECTS.length);
     assert.ok(o.p > 6 + 2 * o.e, `Projekt ${i} stabil`);
     assert.ok(o.ra / SHADOW < 5.5, `Projekt ${i} passt ins Bild`);
   }

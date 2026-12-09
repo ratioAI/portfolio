@@ -55,16 +55,15 @@ test("Reduzierte Bewegung: sofort alles sichtbar", async ({ page }, info) => {
   await expect(page.locator(".manifest-text.de")).toBeVisible();
 });
 
-test("Highlights zeigen Name und Einzeiler", async ({ page }) => {
+test("Liste zeigt vier Projekte mit Name und Einzeiler", async ({ page }) => {
   await gotoReady(page);
-  await expect(page.locator("#index-list .row")).toHaveCount(6);
-  await expect(page.locator("#more-list .row")).toHaveCount(5);
-  await expect(page.locator("#index-list .row").first()).toContainText("Werbefreie Alternative zu Blitz und op.gg");
+  await expect(page.locator("#index-list .row")).toHaveCount(4);
+  await expect(page.locator("#index-list .row").first()).toContainText("Bewertet den Nachthimmel von 0 bis 100");
 });
 
 test("Projekt ohne Code zeigt einen Hinweis", async ({ page }) => {
-  await page.goto("/#p-ratiosky");
-  await expect(page.locator("#detail .note")).toHaveText("Code auf Anfrage");
+  await page.goto("/#p-partyspiel");
+  await expect(page.locator("#detail .note")).toHaveText("Teamprojekt, Code nicht öffentlich");
 });
 
 test("Knackpunkt bei RatioVPN", async ({ page }) => {
@@ -85,7 +84,7 @@ test("Sprachwechsel bei offenem Projekt", async ({ page }) => {
   await page.click("#lang-en");
   await expect(page.locator("#detail .sum")).toContainText("Is tonight worth going outside?");
   await page.click("#detail-back");
-  await expect(page.locator("#more-list .row")).toHaveCount(5);
+  await expect(page.locator("#index-list .row")).toHaveCount(4);
 });
 
 test("Rascio zeigt drei Handy-Bilder nebeneinander, die Formel darunter", async ({ page }) => {
@@ -183,7 +182,7 @@ test.describe("ohne JavaScript", () => {
   test("Rolle und alle Projekte lesbar", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator(".hero .role .de")).toBeVisible();
-    await expect(page.locator(".fallback li")).toHaveCount(11);
+    await expect(page.locator(".fallback li")).toHaveCount(4);
   });
 });
 

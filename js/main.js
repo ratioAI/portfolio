@@ -60,10 +60,7 @@ function previewHtml() {
     : `<div class="pv-text" data-i="${i}" style="--c:${p.color}">${esc(t(p.name))}</div>`).join("");
 }
 function render() {
-  // Highlights oben, der Rest unter "Weitere Projekte"; data-i bleibt der Index in PROJECTS
-  const rows = PROJECTS.map((p, i) => ({ p, html: rowHtml(p, i) }));
-  $("index-list").innerHTML = rows.filter(r => r.p.featured).map(r => r.html).join("");
-  $("more-list").innerHTML = rows.filter(r => !r.p.featured).map(r => r.html).join("");
+  $("index-list").innerHTML = PROJECTS.map(rowHtml).join("");
   if (previewReady) $("preview-inner").innerHTML = previewHtml();
   $("hud-n").textContent = String(PROJECTS.length).padStart(2, "0");
   document.querySelectorAll(".row").forEach(r => rowObserver.observe(r));
