@@ -1,7 +1,8 @@
-// Alle Projekte. Die Reihenfolge hier ist die Reihenfolge auf der Seite.
-// featured: true = Highlight oben, sonst unter "Weitere Projekte".
-// line: Einzeiler in der Liste (höchstens 60 Zeichen).
-// note: Hinweis, wenn es keinen öffentlichen Link gibt. hard: Knackpunkt in der Projektansicht.
+// Alle Projekte in der Reihenfolge, in der sie auf der Seite stehen.
+//   featured  true = Highlight oben, sonst unter "Weitere Projekte"
+//   line      Einzeiler in der Liste, höchstens 60 Zeichen
+//   note      Hinweis, wenn es keinen öffentlichen Link gibt
+//   hard      Knackpunkt in der Projektansicht
 export const PROJECTS = [
   { id: "ratioai-league", name: "RatioAI League", color: "#8aaaff", featured: true,
     line: { de: "Werbefreie Alternative zu Blitz und op.gg", en: "Ad-free alternative to Blitz and op.gg" },
