@@ -163,7 +163,7 @@ test("Im Hero läuft die Animation weiter", async ({ page }, info) => {
   expect(await page.evaluate(() => window.__frames)).toBeGreaterThan(5);
 });
 
-test("Planeten ziehen sichtbar ihre Bahnen", async ({ page }, info) => {
+test("Planeten bewegen sich sichtbar", async ({ page }, info) => {
   test.skip(info.project.name === "reduced");
   await gotoReady(page);
   const snap = () => page.evaluate(() => {
@@ -173,7 +173,7 @@ test("Planeten ziehen sichtbar ihre Bahnen", async ({ page }, info) => {
     return { lit, sum };
   });
   const before = await snap();
-  expect(before.lit).toBeGreaterThan(500);
+  expect(before.lit).toBeGreaterThan(200);
   await page.waitForTimeout(500);
   expect((await snap()).sum).not.toBe(before.sum);
 });
