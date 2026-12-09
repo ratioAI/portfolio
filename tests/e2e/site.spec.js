@@ -88,6 +88,17 @@ test("Sprachwechsel bei offenem Projekt", async ({ page }) => {
   await expect(page.locator("#more-list .row")).toHaveCount(5);
 });
 
+test("Rascio zeigt drei Handy-Bilder nebeneinander, die Formel darunter", async ({ page }) => {
+  await gotoReady(page, "/#p-rascio");
+  const shots = page.locator("#detail .media.phones figure.phone");
+  await expect(shots).toHaveCount(3);
+  const boxes = await Promise.all([0, 1, 2].map(i => shots.nth(i).boundingBox()));
+  expect(Math.abs(boxes[0].y - boxes[2].y)).toBeLessThan(2);
+  expect(boxes[0].x).toBeLessThan(boxes[1].x);
+  const formula = await page.locator("#detail .formula").boundingBox();
+  expect(formula.y).toBeGreaterThan(boxes[0].y + boxes[0].height);
+});
+
 test("Nur Tastatur: öffnen, schließen, Fokus zurück", async ({ page }) => {
   await gotoReady(page);
   const first = page.locator("#index-list a").first();
