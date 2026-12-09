@@ -39,6 +39,12 @@ test("Zahlen im ersten Bildschirm stimmen mit den Projektdaten", async () => {
   assert.match(html, new RegExp(`id="hud-open">${withCode}<`));
 });
 
+test("Über mich nennt den Beruf in beiden Sprachen", async () => {
+  const html = await read("index.html");
+  assert.match(html, /class="manifest-text de"[^>]*>[^<]*seit 2021 Softwareentwickler/);
+  assert.match(html, /class="manifest-text en"[^>]*>[^<]*software developer since 2021/);
+});
+
 test("Kein Ladebildschirm im HTML", async () =>
   assert.doesNotMatch(await read("index.html"), /loader/));
 
