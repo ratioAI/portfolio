@@ -142,8 +142,7 @@ html[data-lang="de"] .en,html[data-lang="en"] .de{display:none !important}
 .no-webgl .hero-fallback{display:block}
 .no-webgl #bh{display:none}
 
-.orbit{position:absolute;left:50%;top:50%;pointer-events:none;--d:clamp(4px,.7vmin,6px)}
-.orbit i{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d) / -2);border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff8 0,var(--c) 38%,#000 130%)}
+.orbit{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 .name{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 var(--pad);
   font-size:clamp(2.2rem,5vw,4.6rem);line-height:.95;letter-spacing:-.04em;color:var(--text);mix-blend-mode:difference;pointer-events:none}

@@ -1,5 +1,6 @@
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+export const ease = x => x * x * (3 - 2 * x);
 
 // Gemeinsamer Takt: eine einzige requestAnimationFrame-Schleife für alle Effekte.
 // Jeder Schritt meldet, ob er noch Frames braucht. Braucht zwei Frames lang keiner mehr einen,
@@ -149,8 +150,8 @@ export function repel(chars, pointer, ticker, parent = chars[0].parentElement) {
 }
 
 // Ereignishorizont: wächst vom Punkt aus über den Bildschirm oder zieht sich dorthin zusammen
-const hole = document.getElementById("horizon");
 export async function horizon({ x, y }, opening, onPeak) {
+  const hole = document.getElementById("horizon");
   const full = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 40 + "px";
   const run = (prop, from, to, duration, easing) => {
     hole.style.setProperty(prop, to);
