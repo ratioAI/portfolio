@@ -239,3 +239,11 @@ test("Der Mauszeiger des Systems bleibt sichtbar", async ({ page }, info) => {
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).cursor)).not.toBe("none");
   await expect(page.locator(".cursor")).toHaveCount(0);
 });
+
+test("Die Rascio-Formel passt am Handy in die Breite", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile");
+  await gotoReady(page, "/#p-rascio");
+  const formula = page.locator("#detail .formula");
+  await expect(formula).toBeVisible();
+  expect(await formula.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
