@@ -2,7 +2,7 @@ import { PROJECTS } from "./data.js";
 import { createBlackHole, createSky } from "./blackhole.js";
 import { createOrbits } from "./orbits.js";
 import { wake } from "./wake.js";
-import { lerp, clamp, ease, splitChars, scramble, initCursor, magnetic, repel, horizon, tilt, createTicker } from "./fx.js";
+import { lerp, clamp, ease, splitChars, scramble, trackPointer, magnetic, repel, horizon, tilt, createTicker } from "./fx.js";
 
 // Einstellungen und Hilfen
 const $ = id => document.getElementById(id);
@@ -18,7 +18,7 @@ const ticker = createTicker({ onIdle: () => sky?.stop() });
 // Inhalte erzeugen
 function rowHtml(p, i) {
   return `<li class="row" style="--c:${p.color}">
-    <a href="#p-${p.id}" data-view="open" data-i="${i}">
+    <a href="#p-${p.id}" data-i="${i}">
       <span class="row-dot" aria-hidden="true"><i></i></span>
       <span class="row-text"><span class="row-name">${esc(t(p.name))}</span><span class="row-line">${esc(t(p.line))}</span></span>
       <span class="row-meta"><b>${esc(t(p.status))}</b>${p.stack.slice(0, 3).map(esc).join(", ")}</span>
@@ -44,7 +44,7 @@ function panelHtml(p) {
   const note = !links && p.note ? `<p class="note pt">${esc(t(p.note))}</p>` : "";
   const demo = demoState.has(p.id) ? `<p class="demo-state pt">${esc(t(DEMO[demoState.get(p.id)]))}</p>` : "";
   const shots = p.shots.map(([src, cap, kind]) => `<figure${kind ? ` class="${kind}"` : ""}>
-      <button type="button" class="shot" data-src="${src}" data-cap="${esc(t(cap))}" data-view="zoom">
+      <button type="button" class="shot" data-src="${src}" data-cap="${esc(t(cap))}">
         <img src="${src}" alt="${esc(t(cap))}" loading="lazy"></button></figure>`).join("");
   const code = p.code ? `<pre class="formula">${esc(p.code)}</pre>` : "";
   const table = p.table ? `<div class="textonly"><dl>${p.table.map(([k, v]) =>
@@ -337,17 +337,13 @@ $("index").addEventListener("click", e => {
 // Lightbox, Erdbewegung, Kopfzeile
 const lightbox = $("lightbox");
 
-let hadCursor = false;
 detailBody.addEventListener("click", e => {
   const b = e.target.closest(".shot"); if (!b) return;
   $("lightbox-img").src = b.dataset.src; $("lightbox-img").alt = b.dataset.cap;
-  hadCursor = root.classList.contains("has-cursor");
-  root.classList.remove("has-cursor");
   lightbox.showModal();
 });
 lightbox.addEventListener("click", () => lightbox.close());
 lightbox.addEventListener("wheel", () => lightbox.close(), { passive: true });
-lightbox.addEventListener("close", () => { if (hadCursor) root.classList.add("has-cursor"); });
 
 // Die Erde läuft mit rund 29,78 km/s um die Sonne. Gezählt wird nur, solange der Satz sichtbar ist.
 const arrived = performance.now();
@@ -401,7 +397,7 @@ detail.addEventListener("scroll", ticker.wake, { passive: true });
 // Start
 let pointer = { x: -999, y: -999 };
 if (finePointer && !reducedMotion) {
-  pointer = initCursor(ticker);
+  pointer = trackPointer(ticker);
   magnetic();
   tilt(detailBody);
   repelChars.forEach(chars => repel(chars, pointer, ticker));
