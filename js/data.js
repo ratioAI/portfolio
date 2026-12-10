@@ -38,7 +38,8 @@ export const PROJECTS = [
     stack: ["C#", "ASP.NET Core", "SignalR", "Blazor"],
     links: [["GitHub", "https://github.com/ratioAI/boratio"], ["Live-Demo", "https://boratio.fink-alexander.de/"]],
     wake: "https://boratio.fink-alexander.de/api/health",
-    shots: [] },
+    shots: [["img/boratio-start.jpg", { de: "Einstieg in die Demo mit einem Tipp", en: "One tap into the demo" }, "phone"],
+            ["img/boratio-board.jpg", { de: "Board mit Stift, Schwamm und Rückgängig", en: "Board with pen, sponge and undo" }, "phone"]] },
 
   { id: "ratiovpn", name: "RatioVPN", color: "#ffb25e",
     line: { de: "Eigene VPN-Verbindung pro Programm", en: "A separate VPN connection per program" },
