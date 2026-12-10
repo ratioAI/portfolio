@@ -5,9 +5,9 @@ import { PROJECTS } from "../../js/data.js";
 
 const read = f => readFile(new URL(`../../${f}`, import.meta.url), "utf8");
 // Die IDs stehen in geteilten Links (#p-rascio) und dürfen sich nicht ändern
-const IDS = ["rascio", "ratiovpn", "ratioai-league", "partyspiel"];
+const IDS = ["rascio", "boratio", "ratiovpn", "ratioai-league", "partyspiel"];
 
-test("Vier Projekte in fester Reihenfolge, Rascio zuerst", () =>
+test("Fünf Projekte in fester Reihenfolge, Rascio zuerst", () =>
   assert.deepEqual(PROJECTS.map(p => p.id), IDS));
 
 test("Einzeiler auf Deutsch und Englisch, höchstens 60 Zeichen", () => {
@@ -63,4 +63,20 @@ test("404, robots und Sitemap sind da", async () => {
 test("Jedes Bild der Projekte liegt im Ordner img", async () => {
   for (const p of PROJECTS) for (const [src] of p.shots)
     await assert.doesNotReject(readFile(new URL(`../../${src}`, import.meta.url)), `${p.id}: ${src}`);
+});
+
+test("Eine Live-Demo wird auf ihrer eigenen Adresse geweckt", () => {
+  const demos = PROJECTS.filter(p => p.links.some(([label]) => label === "Live-Demo"));
+  assert.deepEqual(demos.map(p => p.id), ["boratio"]);
+  for (const p of demos) {
+    const [, demo] = p.links.find(([label]) => label === "Live-Demo");
+    assert.equal(p.wake, new URL("/api/health", demo).href, p.id);
+  }
+});
+
+test("Datenschutz nennt den Aufruf der Demo bei Render", async () => {
+  const html = await read("datenschutz.html");
+  assert.match(html, /Render Services, Inc\./);
+  assert.match(html, /boratio\.fink-alexander\.de/);
+  assert.doesNotMatch(html, /keine Inhalte von Drittanbietern/);
 });

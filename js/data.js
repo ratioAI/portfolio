@@ -2,6 +2,7 @@
 //   line      Einzeiler in der Liste, höchstens 60 Zeichen
 //   note      Hinweis, wenn es keinen öffentlichen Link gibt
 //   hard      Knackpunkt in der Projektansicht
+//   wake      Adresse, über die die Seite eine Live-Demo beim Laden weckt
 export const PROJECTS = [
   { id: "rascio", name: "Rascio", color: "#6fd3e8",
     line: { de: "Bewertet den Nachthimmel von 0 bis 100", en: "Rates tonight's sky from 0 to 100" },
@@ -24,6 +25,21 @@ export const PROJECTS = [
             ["L", { de: "Lichtverschmutzung (Bortle)", en: "Light pollution (Bortle)" }],
             ["T", { de: "Seeing und Transparenz", en: "Seeing and transparency" }],
             ["F", { de: "Abzug für Feuchte und Wind", en: "Penalty for humidity and wind" }]] },
+
+  { id: "boratio", name: "Boratio", color: "#f0d264",
+    line: { de: "Gemeinsames Live-Whiteboard fürs Handy", en: "Shared live whiteboard for phones" },
+    status: { de: "Live-Demo, Open Source", en: "Live demo, open source" },
+    sum: { de: "Whiteboard für Freunde und Familie: Was einer malt, sehen alle sofort. Läuft als installierbare Web-App auf Android und iOS, auch ohne Verbindung.",
+           en: "A whiteboard for friends and family: what one person draws, everyone sees at once. Runs as an installable web app on Android and iOS, even offline." },
+    points: { de: ["Echtzeit über SignalR, Striche erscheinen schon beim Zeichnen", "Offline malen, beim Wiederverbinden Vorschau statt stillem Überschreiben", "Tests für Regeln, API und Hub, Browser-Test mit zwei Handys; CI, Docker"],
+              en: ["Real time over SignalR, strokes show up while they are drawn", "Draw offline; on reconnect a preview instead of a silent overwrite", "Tests cover rules, API and hub, plus a browser test with two phones; CI, Docker"] },
+    hard: { de: "Zwei Leute ändern dasselbe Board, einer davon offline. Die App führt nichts still zusammen: Der Offline-Stand liegt als Vorschau über dem Board und lässt sich verschieben, senden oder verwerfen.",
+            en: "Two people change the same board, one of them offline. The app merges nothing silently: the offline changes lie over the board as a preview that can be moved, sent or discarded." },
+    stack: ["C#", "ASP.NET Core", "SignalR", "Blazor"],
+    links: [["GitHub", "https://github.com/ratioAI/boratio"], ["Live-Demo", "https://boratio.fink-alexander.de/"]],
+    wake: "https://boratio.fink-alexander.de/api/health",
+    shots: [["img/boratio-start.jpg", { de: "Einstieg in die Demo mit einem Tipp", en: "One tap into the demo" }, "phone"],
+            ["img/boratio-board.jpg", { de: "Board mit Stift, Schwamm und Rückgängig", en: "Board with pen, sponge and undo" }, "phone"]] },
 
   { id: "ratiovpn", name: "RatioVPN", color: "#ffb25e",
     line: { de: "Eigene VPN-Verbindung pro Programm", en: "A separate VPN connection per program" },
