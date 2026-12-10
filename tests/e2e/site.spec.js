@@ -231,3 +231,11 @@ test("Namens-Link oben hat auch am Handy einen Namen", async ({ page }) => {
   await gotoReady(page);
   await expect(page.locator("header.top").getByRole("link", { name: "Alexander Fink" })).toBeVisible();
 });
+
+test("Der Mauszeiger des Systems bleibt sichtbar", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  await gotoReady(page);
+  await page.mouse.move(300, 300);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).cursor)).not.toBe("none");
+  await expect(page.locator(".cursor")).toHaveCount(0);
+});

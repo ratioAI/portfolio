@@ -59,37 +59,14 @@ export function scramble(el, duration = 700) {
   requestAnimationFrame(frame);
 }
 
-// Eigener Cursor
-export function initCursor(ticker) {
-  const root = document.documentElement;
-  root.classList.add("has-cursor");
-  const dot = document.querySelector(".cursor-dot"), ring = document.querySelector(".cursor-ring");
-  const p = { x: innerWidth / 2, y: innerHeight / 2, rx: innerWidth / 2, ry: innerHeight / 2 };
-  // Zustand aus dem Element unter dem Cursor ableiten
-  function update(target) {
-    const view = target?.closest?.("[data-view]");
-    const link = !view && target?.closest?.("a,button,[data-magnetic]");
-    root.classList.toggle("c-view", !!view);
-    root.classList.toggle("c-link", !!link);
-  }
+// Merkt sich die Zeigerposition für die Effekte, die ihr folgen oder ausweichen
+export function trackPointer(ticker) {
+  const pointer = { x: innerWidth / 2, y: innerHeight / 2 };
   addEventListener("pointermove", e => {
-    p.x = e.clientX; p.y = e.clientY;
-    dot.style.transform = `translate(${p.x}px,${p.y}px)`;
-    update(e.target);
+    pointer.x = e.clientX; pointer.y = e.clientY;
     ticker.wake();
   }, { passive: true });
-  addEventListener("scroll", () => update(document.elementFromPoint(p.x, p.y)), { passive: true });
-  addEventListener("pointerdown", () => root.classList.add("c-down"));
-  addEventListener("pointerup", () => root.classList.remove("c-down"));
-  document.addEventListener("pointerleave", () => { ring.style.opacity = dot.style.opacity = 0; });
-  document.addEventListener("pointerenter", () => { ring.style.opacity = dot.style.opacity = 1; });
-  // Der Ring zieht dem Punkt nach, bis er ihn eingeholt hat
-  ticker.add(() => {
-    p.rx = lerp(p.rx, p.x, .12); p.ry = lerp(p.ry, p.y, .12);
-    ring.style.transform = `translate(${p.rx}px,${p.ry}px)`;
-    return Math.abs(p.rx - p.x) + Math.abs(p.ry - p.y) > .1;
-  });
-  return p;
+  return pointer;
 }
 
 // Magnetische Elemente
