@@ -327,6 +327,7 @@ footer a:hover{color:var(--text)}
   #detail-body{align-items:flex-start}
   .media.two{grid-template-columns:1fr}
   .textonly div{grid-template-columns:1fr;gap:2px}
+  .formula{white-space:pre-wrap}
 }
 
 /* Weniger Bewegung: alles sichtbar, nichts fliegt */
