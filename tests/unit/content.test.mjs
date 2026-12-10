@@ -22,6 +22,17 @@ test("Punkte sagen, was die Tests absichern, statt sie zu zählen", () => {
     assert.doesNotMatch(point, /\d+\+?\s+tests/i, `${p.id} ${l}`);
 });
 
+test("Zusammenfassung wiederholt den Einzeiler nicht", () => {
+  const plain = text => text.toLowerCase().replace(/[.,:]/g, "").trim();
+  for (const p of PROJECTS) for (const l of ["de", "en"])
+    assert.ok(!plain(p.sum[l]).includes(plain(p.line[l])), `${p.id} ${l}`);
+});
+
+test("Boratio nennt die Datenbank im Stack", () => {
+  const stack = PROJECTS.find(p => p.id === "boratio").stack;
+  assert.ok(stack.includes("EF Core") && stack.includes("SQLite"));
+});
+
 test("Ohne Link gibt es einen Hinweis", () => {
   for (const p of PROJECTS) assert.ok(p.links.length || (p.note?.de && p.note?.en), p.id);
 });
