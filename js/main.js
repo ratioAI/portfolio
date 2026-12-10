@@ -1,6 +1,7 @@
 import { PROJECTS } from "./data.js";
 import { createBlackHole, createSky } from "./blackhole.js";
 import { createOrbits } from "./orbits.js";
+import { wake } from "./wake.js";
 import { lerp, clamp, ease, splitChars, scramble, initCursor, magnetic, repel, horizon, tilt, createTicker } from "./fx.js";
 
 // Einstellungen und Hilfen
@@ -24,6 +25,13 @@ function rowHtml(p, i) {
     </a></li>`;
 }
 const HARD = { de: "Knackpunkt", en: "Hardest part" };
+// Stand der Live-Demos je Projekt: "waking", bis die Demo antwortet oder die Seite aufgibt
+const demoState = new Map();
+const DEMO = {
+  waking: { de: "Demo startet, das dauert etwa eine Minute", en: "Demo is starting, this takes about a minute" },
+  up: { de: "Demo läuft", en: "Demo is up" },
+  asleep: { de: "Demo schläft, der erste Aufruf dauert etwa eine Minute", en: "Demo is asleep, the first visit takes about a minute" }
+};
 // Mehrere Handy-Bilder stehen nebeneinander, Formel und Tabelle darunter
 function mediaClass(p) {
   if (p.shots.filter(s => s[2] === "phone").length > 1) return " phones";
@@ -34,6 +42,7 @@ function panelHtml(p) {
   const hard = p.hard ? `<p class="hard pt"><b>${esc(t(HARD))}</b>${esc(t(p.hard))}</p>` : "";
   const links = p.links.map(([l, u]) => `<a href="${esc(u)}" data-magnetic>${esc(l)}</a>`).join("");
   const note = !links && p.note ? `<p class="note pt">${esc(t(p.note))}</p>` : "";
+  const demo = demoState.has(p.id) ? `<p class="demo-state pt">${esc(t(DEMO[demoState.get(p.id)]))}</p>` : "";
   const shots = p.shots.map(([src, cap, kind]) => `<figure${kind ? ` class="${kind}"` : ""}>
       <button type="button" class="shot" data-src="${src}" data-cap="${esc(t(cap))}" data-view="zoom">
         <img src="${src}" alt="${esc(t(cap))}" loading="lazy"></button></figure>`).join("");
@@ -48,7 +57,7 @@ function panelHtml(p) {
       ${points ? `<ul class="pt">${points}</ul>` : ""}
       ${hard}
       <div class="stack pt">${p.stack.map(s => `<span>${esc(s)}</span>`).join("")}</div>
-      ${links ? `<div class="plinks pt">${links}</div>` : note}
+      ${links ? `<div class="plinks pt">${links}</div>${demo}` : note}
     </div>
     <div class="media${mediaClass(p)}" style="--n:${p.shots.length}">${shots}${code ? `<div>${code}${table}</div>` : table}</div>
   </article>`;
@@ -396,6 +405,15 @@ if (finePointer && !reducedMotion) {
   magnetic();
   tilt(detailBody);
   repelChars.forEach(chars => repel(chars, pointer, ticker));
+}
+// Live-Demos schon jetzt wecken, damit sie laufen, wenn jemand das Projekt öffnet
+for (const p of PROJECTS.filter(p => p.wake)) {
+  demoState.set(p.id, "waking");
+  wake(p.wake).then(up => {
+    demoState.set(p.id, up ? "up" : "asleep");
+    const shown = openId === p.id && detailBody.querySelector(".demo-state");
+    if (shown) shown.textContent = t(DEMO[demoState.get(p.id)]);
+  });
 }
 boot();
 syncToHash();

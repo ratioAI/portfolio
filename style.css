@@ -232,6 +232,7 @@ html.locked{overflow:hidden}
 .plinks{display:flex;gap:22px;margin-top:24px}
 .plinks a{font:500 13px var(--mono);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--c);padding-bottom:2px}
 .plinks a:hover{color:var(--c)}
+.panel .demo-state{margin-top:14px;font:400 12px var(--mono);color:var(--muted)}
 .media{display:grid;gap:14px;perspective:1100px;min-width:0}
 .media > *{min-width:0}
 .media.two{grid-template-columns:1fr 1fr}

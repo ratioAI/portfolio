@@ -27,6 +27,7 @@ npm run test:e2e    # im Browser: Desktop, Handy, reduzierte Bewegung (Playwrigh
 - `index.html`  Struktur und Texte
 - `style.css`   Aussehen, auch für Impressum und Datenschutz
 - `js/data.js`  alle Projekte (neues Projekt = neuer Eintrag hier)
+- `js/wake.js`  weckt die Live-Demo von Boratio beim Laden der Seite
 - `js/blackhole.js`  schwarzes Loch als WebGL-Shader
 - `js/orbits.js`  Planeten auf relativistischen Bahnen (Schwarzschild), mit Linseneffekt
 - `js/fx.js`    einzelne Effekte (Cursor, Scramble, Hyperspace, Federphysik, 3D-Neigung)

@@ -1,6 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { gotoReady, countFrames } from "./helpers.js";
 
+const DEMO = "https://boratio.fink-alexander.de/**";
+// Die Tests wecken die echte Demo nicht: Hier antwortet sie sofort
+test.beforeEach(async ({ page }) => {
+  await page.route(DEMO, route => route.fulfill({ json: { status: "ok" }, headers: { "Access-Control-Allow-Origin": "*" } }));
+});
+
 test("Startseite lädt ohne JavaScript-Fehler", async ({ page }) => {
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
@@ -51,15 +57,33 @@ test("Reduzierte Bewegung: sofort alles sichtbar", async ({ page }, info) => {
   await expect(page.locator(".manifest-text.de")).toBeVisible();
 });
 
-test("Liste zeigt vier Projekte mit Name und Einzeiler", async ({ page }) => {
+test("Liste zeigt fünf Projekte mit Name und Einzeiler", async ({ page }) => {
   await gotoReady(page);
-  await expect(page.locator("#index-list .row")).toHaveCount(4);
+  await expect(page.locator("#index-list .row")).toHaveCount(5);
   await expect(page.locator("#index-list .row").first()).toContainText("Bewertet den Nachthimmel von 0 bis 100");
 });
 
 test("Projekt ohne Code zeigt einen Hinweis", async ({ page }) => {
   await page.goto("/#p-partyspiel");
   await expect(page.locator("#detail .note")).toHaveText("Teamprojekt, Code nicht öffentlich");
+});
+
+test("Boratio meldet, dass die Demo läuft, sobald sie antwortet", async ({ page }) => {
+  await page.goto("/#p-boratio");
+  await expect(page.locator("#detail .demo-state")).toHaveText("Demo läuft");
+  await expect(page.locator("#detail .plinks a", { hasText: "Live-Demo" })).toHaveAttribute("href", "https://boratio.fink-alexander.de/");
+});
+
+test("Antwortet die Demo noch nicht, sagt die Seite, dass sie startet", async ({ page }) => {
+  await page.route(DEMO, route => route.abort());
+  await page.goto("/#p-boratio");
+  await expect(page.locator("#detail .demo-state")).toHaveText("Demo startet, das dauert etwa eine Minute");
+});
+
+test("Projekte ohne Demo zeigen keinen Demo-Stand", async ({ page }) => {
+  await page.goto("/#p-ratiovpn");
+  await expect(page.locator("#detail .plinks")).toBeVisible();
+  await expect(page.locator("#detail .demo-state")).toHaveCount(0);
 });
 
 test("Knackpunkt bei RatioVPN", async ({ page }) => {
@@ -80,7 +104,7 @@ test("Sprachwechsel bei offenem Projekt", async ({ page }) => {
   await page.click("#lang-en");
   await expect(page.locator("#detail .sum")).toContainText("Is tonight worth going outside?");
   await page.click("#detail-back");
-  await expect(page.locator("#index-list .row")).toHaveCount(4);
+  await expect(page.locator("#index-list .row")).toHaveCount(5);
 });
 
 test("Rascio zeigt drei Handy-Bilder nebeneinander, die Formel darunter", async ({ page }) => {
@@ -178,7 +202,7 @@ test.describe("ohne JavaScript", () => {
   test("Rolle und alle Projekte lesbar", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator(".hero .role .de")).toBeVisible();
-    await expect(page.locator(".fallback li")).toHaveCount(4);
+    await expect(page.locator(".fallback li")).toHaveCount(5);
   });
 });
 
