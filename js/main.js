@@ -411,6 +411,8 @@ for (const p of PROJECTS.filter(p => p.wake)) {
     if (shown) shown.textContent = t(DEMO[demoState.get(p.id)]);
   });
 }
+// Eine API ohne Demo-Anzeige nur anstoßen: Die Antwort ist egal, der Aufruf weckt den Dienst
+for (const p of PROJECTS.filter(p => p.warm)) fetch(p.warm, { mode: "no-cors", cache: "no-store" }).catch(() => {});
 boot();
 syncToHash();
 ticker.add(frame);

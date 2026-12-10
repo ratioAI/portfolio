@@ -85,6 +85,17 @@ test("Eine Live-Demo wird auf ihrer eigenen Adresse geweckt", () => {
   }
 });
 
+test("Die Rascio-API wird auf der Adresse ihrer Doku angestoßen", () => {
+  const rascio = PROJECTS.find(p => p.id === "rascio");
+  const [, docs] = rascio.links.find(([label]) => label === "API-Doku");
+  assert.equal(docs, "https://rascio.fink-alexander.de/scalar");
+  assert.equal(rascio.warm, new URL("/health", docs).href);
+});
+
+test("Datenschutz nennt den Aufruf der Rascio-API", async () => {
+  assert.match(await read("datenschutz.html"), /rascio\.fink-alexander\.de/);
+});
+
 test("Datenschutz nennt den Aufruf der Demo bei Render", async () => {
   const html = await read("datenschutz.html");
   assert.match(html, /Render Services, Inc\./);

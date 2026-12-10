@@ -2,9 +2,11 @@ import { test, expect } from "@playwright/test";
 import { gotoReady, countFrames } from "./helpers.js";
 
 const DEMO = "https://boratio.fink-alexander.de/**";
-// Die Tests wecken die echte Demo nicht: Hier antwortet sie sofort
+const RASCIO_API = "https://rascio.fink-alexander.de/**";
+// Die Tests wecken die echten Dienste nicht: Hier antworten sie sofort
 test.beforeEach(async ({ page }) => {
   await page.route(DEMO, route => route.fulfill({ json: { status: "ok" }, headers: { "Access-Control-Allow-Origin": "*" } }));
+  await page.route(RASCIO_API, route => route.fulfill({ body: "Healthy" }));
 });
 
 test("Startseite lädt ohne JavaScript-Fehler", async ({ page }) => {
@@ -246,4 +248,15 @@ test("Die Rascio-Formel passt am Handy in die Breite", async ({ page }, info) =>
   const formula = page.locator("#detail .formula");
   await expect(formula).toBeVisible();
   expect(await formula.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test("Die Seite stößt die Rascio-API beim Laden an", async ({ page }) => {
+  const called = page.waitForRequest("https://rascio.fink-alexander.de/health");
+  await gotoReady(page);
+  await called;
+});
+
+test("Rascio verlinkt die API-Doku", async ({ page }) => {
+  await gotoReady(page, "/#p-rascio");
+  await expect(page.locator("#detail .plinks a", { hasText: "API-Doku" })).toHaveAttribute("href", "https://rascio.fink-alexander.de/scalar");
 });

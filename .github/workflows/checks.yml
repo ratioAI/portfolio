@@ -35,5 +35,6 @@ jobs:
             --exclude-loopback
             --exclude linkedin.com
             --exclude boratio.fink-alexander.de
+            --exclude rascio.fink-alexander.de
             --exclude-path node_modules
             '**/*.html' 'js/*.js' README.md
