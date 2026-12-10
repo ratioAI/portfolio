@@ -142,7 +142,7 @@ html[data-lang="de"] .en,html[data-lang="en"] .de{display:none !important}
 .settled .name-line{clip-path:none}
 
 /* Rolle steht direkt über der Tagline, damit sie im ersten Bildschirm liegt */
-.role{position:absolute;left:var(--pad);bottom:calc(var(--pad) + 108px);font:500 13px var(--mono);letter-spacing:.06em;color:var(--disk)}
+.role{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) + 108px);margin:0;font:500 clamp(1.06rem,1.35vw,1.3rem) var(--mono);letter-spacing:.03em;color:var(--disk)}
 .tagline{position:absolute;left:var(--pad);bottom:calc(var(--pad) + 64px);font:300 clamp(1.1rem,1.6vw,1.5rem) var(--display);letter-spacing:-.01em}
 .hud{position:absolute;bottom:var(--pad);margin:0;display:flex;gap:28px;font:400 11px var(--mono);text-transform:uppercase;letter-spacing:.08em}
 .hud-left{left:var(--pad)}
@@ -331,7 +331,7 @@ footer a:hover{color:var(--text)}
   .hud-right{display:none}
   .scroll-cue{display:none}
   .tagline{bottom:calc(var(--pad) + 70px)}
-  .role{bottom:calc(var(--pad) + 108px);font-size:12px;letter-spacing:.02em}
+  .role{bottom:calc(var(--pad) + 108px);font-size:14px;letter-spacing:0}
   .row a{grid-template-columns:40px minmax(0,1fr);gap:14px}
   .row-meta{grid-column:2;text-align:left}
   .preview{display:none}

@@ -25,6 +25,15 @@ test("Rolle steht im ersten Bildschirm", async ({ page }) => {
   await expect(page.locator(".hero .role .en")).toHaveText("Full-stack developer · C#, .NET, TypeScript");
 });
 
+test("Rolle ist groß genug zum Lesen und passt in die Breite", async ({ page }, info) => {
+  await gotoReady(page);
+  const role = page.locator(".hero .role");
+  const size = await role.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  expect(size).toBeGreaterThanOrEqual(info.project.name === "mobile" ? 14 : 17);
+  const box = await role.boundingBox();
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+});
+
 test("Rolle und Tagline überlappen nicht", async ({ page }) => {
   await gotoReady(page);
   const a = await page.locator(".hero .role").boundingBox();
