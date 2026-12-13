@@ -103,7 +103,8 @@ function setLang(l, animate) {
     splitWords();
     if (openId) showProject(openId);
     ticker.wake();
-    try { localStorage.setItem("lang", l); } catch (e) {  }
+    // Im privaten Modus kann der Speicher gesperrt sein: Die Sprache gilt dann nur für diesen Besuch
+    try { localStorage.setItem("lang", l); } catch { }
   };
   if (animate && document.startViewTransition && !reducedMotion) document.startViewTransition(apply);
   else apply();
@@ -142,7 +143,7 @@ const fallItems = [
   ...pick(".tagline, .role, .hud > div, .scroll-cue"),
   ...pick(".top .brand > *, .top nav a > span, .top .lang", { fixed: true })
 ];
-const repelChars =[...document.querySelectorAll("[data-repel]")].map(el => splitChars(el));
+const repelChars = [...document.querySelectorAll("[data-repel]")].map(el => splitChars(el));
 
 const bh = createBlackHole($("bh")), sky = createSky($("sky"));
 if (!bh || !sky) root.classList.add("no-webgl");
@@ -150,7 +151,8 @@ if (!bh || !sky) root.classList.add("no-webgl");
 const FONT_WAIT_MS = 500, NAME_RISE_MS = 1100;
 async function boot() {
   let saved = null;
-  try { saved = localStorage.getItem("lang"); } catch (e) {  }
+  // Gesperrter Speicher: Die Seite startet auf Deutsch
+  try { saved = localStorage.getItem("lang"); } catch { }
   setLang(saved === "en" ? "en" : "de");
 
   if (reducedMotion) { document.body.classList.add("ready", "settled"); bh?.renderOnce(); sky?.renderOnce(); measure(); return; }
@@ -257,7 +259,7 @@ function frame(now) {
   return y < M.heroH;
 }
 
-// Projektliste: Vorschaubild folgt dem Cursor über jeder Zeile beider Listen.
+// Projektliste: Vorschaubild folgt dem Cursor über jeder Zeile der Liste.
 // Die Bilder kommen erst beim ersten Hover dazu, auf Touch-Geräten nie.
 const indexSection = $("index"), preview = $("preview");
 let previewReady = false;
@@ -334,7 +336,7 @@ $("index").addEventListener("click", e => {
   lastRow = a; pushed = true;
 });
 
-// Lightbox, Erdbewegung, Kopfzeile
+// Lightbox und Erdbewegung
 const lightbox = $("lightbox");
 
 detailBody.addEventListener("click", e => {
