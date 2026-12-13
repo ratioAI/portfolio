@@ -65,6 +65,13 @@ test("Beschreibung nennt die Rolle", async () => {
   assert.match(html, /property="og:description" content="[^"]*Fullstack/);
 });
 
+test("Linkvorschau nennt Bildgröße und großes Kartenformat", async () => {
+  const html = await read("index.html");
+  assert.match(html, /property="og:image:width" content="1200"/);
+  assert.match(html, /property="og:image:height" content="630"/);
+  assert.match(html, /name="twitter:card" content="summary_large_image"/);
+});
+
 test("404, robots und Sitemap sind da", async () => {
   assert.match(await read("sitemap.xml"), /<loc>https:\/\/fink-alexander\.de\/<\/loc>/);
   assert.match(await read("robots.txt"), /Sitemap: https:\/\/fink-alexander\.de\/sitemap\.xml/);
