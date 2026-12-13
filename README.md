@@ -23,8 +23,6 @@ npm run test:e2e    # im Browser: Desktop, Handy, reduzierte Bewegung (Playwrigh
 ```
 `tests/serve.mjs` startet dabei einen kleinen Webserver, der sich wie GitHub Pages verhält. Wer ein installiertes Chrome nutzen will, setzt `CHROME_PATH`. Bei jedem Push laufen die Tests und eine Linkprüfung als GitHub Action (`.github/workflows/checks.yml`).
 
-`npm run og` nimmt das Vorschaubild für geteilte Links (`img/og.jpg`) neu auf. Das ist nach jeder Änderung an Rolle, Tagline oder Projektzahl nötig.
-
 ## Aufbau
 - `index.html`  Struktur und Texte
 - `style.css`   Aussehen, auch für Impressum und Datenschutz
@@ -35,6 +33,7 @@ npm run test:e2e    # im Browser: Desktop, Handy, reduzierte Bewegung (Playwrigh
 - `js/fx.js`    einzelne Effekte (Scramble, Ereignishorizont, Federphysik, 3D-Neigung)
 - `js/main.js`  Ablauf: Inhalte erzeugen, Sprache, Scroll-Schleife
 - `img/`, `fonts/`  Bilder und lokale Schriften (keine Anfrage an Google)
+- `tools/og.mjs`  nimmt mit `npm run og` das Vorschaubild für geteilte Links neu auf, nötig nach Änderungen an Rolle, Tagline oder Projektzahl
 
 ## Online: GitHub Pages mit eigener Domain
 Die Seite läuft unter https://fink-alexander.de. GitHub Pages liefert die Dateien aus dem Branch `main` aus, ein Build-Schritt ist nicht nötig.
