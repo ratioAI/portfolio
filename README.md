@@ -6,7 +6,7 @@ Persönliche Portfolio-Seite. Reines HTML, CSS und JavaScript, ohne Framework un
 Die Seite nutzt ES-Module. Deshalb funktioniert ein Doppelklick auf `index.html` nicht, sie braucht einen kleinen Webserver:
 
 ```
-cd Portfolio
+cd portfolio
 python -m http.server 8000
 ```
 Dann im Browser http://localhost:8000 öffnen. Alternativ in VS Code die Erweiterung „Live Server“.
@@ -30,7 +30,7 @@ npm run test:e2e    # im Browser: Desktop, Handy, reduzierte Bewegung (Playwrigh
 - `js/wake.js`  weckt die Live-Demo von Boratio beim Laden der Seite
 - `js/blackhole.js`  schwarzes Loch als WebGL-Shader
 - `js/orbits.js`  Planeten auf relativistischen Bahnen (Schwarzschild), mit Linseneffekt
-- `js/fx.js`    einzelne Effekte (Scramble, Hyperspace, Federphysik, 3D-Neigung)
+- `js/fx.js`    einzelne Effekte (Scramble, Ereignishorizont, Federphysik, 3D-Neigung)
 - `js/main.js`  Ablauf: Inhalte erzeugen, Sprache, Scroll-Schleife
 - `img/`, `fonts/`  Bilder und lokale Schriften (keine Anfrage an Google)
 

@@ -3,6 +3,7 @@
 //   note      Hinweis, wenn es keinen öffentlichen Link gibt
 //   hard      Knackpunkt in der Projektansicht
 //   wake      Adresse, über die die Seite eine Live-Demo beim Laden weckt
+//   warm      Adresse einer API ohne Demo-Anzeige, die beim Laden nur angestoßen wird
 export const PROJECTS = [
   { id: "rascio", name: "Rascio", color: "#6fd3e8",
     line: { de: "Bewertet den Nachthimmel von 0 bis 100", en: "Rates tonight's sky from 0 to 100" },
