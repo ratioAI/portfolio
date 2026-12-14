@@ -21,7 +21,7 @@ npm test            # alles
 npm run test:unit   # Daten und HTML, ohne Browser (node --test)
 npm run test:e2e    # im Browser: Desktop, Handy, reduzierte Bewegung (Playwright)
 ```
-`tests/serve.mjs` startet dabei einen kleinen Webserver, der sich wie GitHub Pages verhält. Wer ein installiertes Chrome nutzen will, setzt `CHROME_PATH`. Bei jedem Push laufen die Tests und eine Linkprüfung als GitHub Action (`.github/workflows/checks.yml`).
+`tests/serve.mjs` startet dabei einen kleinen Webserver, der sich wie GitHub Pages verhält. Wer ein installiertes Chrome nutzen will, setzt `CHROME_PATH`. Bei jedem Pull Request und auf `main` laufen die Tests und eine Linkprüfung als GitHub Action (`.github/workflows/checks.yml`).
 
 ## Aufbau
 - `index.html`  Struktur und Texte
