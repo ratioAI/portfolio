@@ -140,6 +140,15 @@ test("Nur Tastatur: öffnen, schließen, Fokus zurück", async ({ page }) => {
   await expect(first).toBeFocused();
 });
 
+test("Bei offenem Projekt ist die Seite dahinter gesperrt", async ({ page }) => {
+  await gotoReady(page, "/#p-rascio");
+  await expect(page.locator("main")).toHaveJSProperty("inert", true);
+  await expect(page.locator("footer")).toHaveJSProperty("inert", true);
+  await page.click("#detail-back");
+  await expect(page.locator("main")).toHaveJSProperty("inert", false);
+  await expect(page.locator("footer")).toHaveJSProperty("inert", false);
+});
+
 const jpg = /\/img\/.+\.jpg$/;
 
 test("Vorschau erscheint über der ganzen Zeile", async ({ page }, info) => {

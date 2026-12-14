@@ -292,6 +292,11 @@ if (finePointer && !reducedMotion) {
 const detail = $("detail"), detailBody = $("detail-body");
 let openId = null, lastRow = null, pushed = false, busy = false;
 let origin = { x: innerWidth / 2, y: innerHeight / 2 };
+// Die Kopfzeile bleibt bedienbar, weil Sprachwahl und Navigation über der Projektansicht liegen
+const behindDetail = document.querySelectorAll("main, footer");
+function setBehindInert(isInert) {
+  for (const el of behindDetail) el.inert = isInert;
+}
 function showProject(id) {
   const p = PROJECTS.find(x => x.id === id);
   if (!p) return hideProject();
@@ -299,6 +304,7 @@ function showProject(id) {
   detailBody.innerHTML = panelHtml(p);
   detail.hidden = false; detail.scrollTop = 0;
   root.classList.add("locked");
+  setBehindInert(true);
   preview.classList.remove("show");
   if (finePointer) magnetic(".plinks [data-magnetic]");
   requestAnimationFrame(() => requestAnimationFrame(() => detailBody.firstElementChild?.classList.add("in")));
@@ -308,6 +314,7 @@ function hideProject() {
   if (!openId) return;
   openId = null; detail.hidden = true; detailBody.innerHTML = "";
   root.classList.remove("locked");
+  setBehindInert(false);
   lastRow?.focus({ preventScroll: true });
 }
 async function syncToHash() {
