@@ -10,7 +10,7 @@ export function parseIso(iso) {
   return new Date(Date.UTC(y, m - 1, d));
 }
 
-export function toIso(date) {
+function toIso(date) {
   return date.toISOString().slice(0, 10);
 }
 
