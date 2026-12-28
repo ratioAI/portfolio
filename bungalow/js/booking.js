@@ -1,5 +1,6 @@
 import { api } from './api.js';
 import { Calendar } from './calendar.js';
+import { initGuestPicker } from './guest-picker.js';
 import { formatMoney, formatShort, nightsText, prefersReducedMotion, weekday } from './util.js';
 
 /** Verbindet Kalender, Preis und Anfrageformular. */
@@ -16,7 +17,6 @@ export function initBooking({ slug, bungalow, onSelection }) {
   const dateButtons = [...planner.querySelectorAll('[data-pick]')];
   const out = (name) => planner.querySelector(`[data-out="${name}"]`);
 
-  const guests = { adults: Math.min(2, bungalow.maxGuests), children: 0 };
   let selection = { arrival: null, departure: null, nights: 0 };
   let shownTotal = 0;
 
@@ -27,30 +27,8 @@ export function initBooking({ slug, bungalow, onSelection }) {
     },
   });
 
-  // ---------- Personen
-
   planner.querySelector('[data-pets]').hidden = !bungalow.petsAllowed;
-  const steppers = [...form.querySelectorAll('[data-stepper]')];
-
-  function showGuests() {
-    const isFull = guests.adults + guests.children >= bungalow.maxGuests;
-    for (const stepper of steppers) {
-      const count = guests[stepper.dataset.stepper];
-      stepper.querySelector('[data-value]').textContent = count;
-      stepper.querySelector('[data-step="-1"]').disabled = count <= Number(stepper.dataset.min);
-      stepper.querySelector('[data-step="1"]').disabled = isFull;
-    }
-  }
-
-  steppers.forEach((stepper) =>
-    stepper.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-step]');
-      if (!button) return;
-      guests[stepper.dataset.stepper] += Number(button.dataset.step);
-      showGuests();
-    }),
-  );
-  showGuests();
+  const guests = initGuestPicker(form, bungalow.maxGuests);
 
   // ---------- Zeitraum und Preis
 

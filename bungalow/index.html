@@ -10,16 +10,21 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Ferienbungalow in Schmannewitz">
   <meta property="og:description" content="Zwei Schlafzimmer, Garten und die Dahlener Heide vor der Tür. Freie Termine ansehen und anfragen.">
+  <meta property="og:image" content="https://fink-alexander.de/bungalow/img/vorschau.jpg">
+  <meta property="og:locale" content="de_DE">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="apple-touch-icon" href="img/touch-icon.png">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/alegreya-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="js/season-now.js"></script>
   <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
   <a class="skip" href="#bungalow">Zum Inhalt springen</a>
 
   <i class="hero-range" data-hero-range aria-hidden="true"></i>
-  <section class="hero" id="start">
-    <header class="nav">
+  <header class="hero" id="start">
+    <div class="nav">
       <a class="nav__home" href="#top" aria-label="Ferienbungalows Schmannewitz, zum Anfang"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16 16 5l13 11v12H3z"/><path class="nav__door" d="M12.5 28v-8h7v8z"/></svg></a>
       <nav aria-label="Hauptnavigation">
         <a href="#bungalow">Bungalow</a>
@@ -27,9 +32,25 @@
         <a href="#umgebung">Umgebung</a>
         <a href="#anfahrt">Anfahrt</a>
       </nav>
-    </header>
+    </div>
 
     <div class="hero__view" data-hero-view>
+      <picture data-season="spring">
+        <source media="(max-width: 700px) and (orientation: portrait)" srcset="img/rapsfeld-hoch.webp">
+        <img src="img/rapsfeld-1600.webp" alt="Blühendes Rapsfeld unter blauem Himmel" style="object-position: 60% 62%" loading="lazy" fetchpriority="high" draggable="false">
+      </picture>
+      <picture data-season="summer">
+        <source media="(max-width: 700px) and (orientation: portrait)" srcset="img/waldteich-hoch.webp">
+        <img src="img/waldteich-1600.webp" alt="Teich im Wald mit kleiner Sandbucht" style="object-position: 60% 70%" loading="lazy" fetchpriority="high" draggable="false">
+      </picture>
+      <picture data-season="autumn">
+        <source media="(max-width: 700px) and (orientation: portrait)" srcset="img/waldrand-frost-hoch.webp">
+        <img src="img/waldrand-frost-1600.webp" alt="Wiese mit Raureif in der Morgensonne" style="object-position: 60% 62%" loading="lazy" fetchpriority="high" draggable="false">
+      </picture>
+      <picture data-season="winter">
+        <source media="(max-width: 700px) and (orientation: portrait)" srcset="img/garten-schnee-hoch.webp">
+        <img src="img/garten-schnee-1600.webp" alt="Verschneiter Garten" style="object-position: 62% 62%" loading="lazy" fetchpriority="high" draggable="false">
+      </picture>
       <canvas class="hero__air" data-hero-air aria-hidden="true"></canvas>
       <div class="seasons" role="group" aria-label="Schmannewitz im Jahreslauf" data-seasons>
         <i class="seasons__mark" aria-hidden="true"></i>
@@ -44,7 +65,7 @@
       <h1>Ferienbungalow in Schmannewitz</h1>
       <a class="btn" href="#belegung">Freie Termine</a>
     </div>
-  </section>
+  </header>
 
   <main data-bungalow="bungalow-1">
 
@@ -57,7 +78,7 @@
         </div>
       </div>
       <div class="gallery" data-gallery>
-        <button type="button" class="slide" data-photo="wohnzimmer" aria-label="Wohnzimmer vergrößern"><img src="img/wohnzimmer-1600.webp" width="1600" height="900" alt="Wohnzimmer mit dunkelblauer Eckcouch aus Leder, Sessel und Fernseher" draggable="false"></button>
+        <button type="button" class="slide" data-photo="wohnzimmer" aria-label="Wohnzimmer vergrößern"><img loading="lazy" src="img/wohnzimmer-1600.webp" width="1600" height="900" alt="Wohnzimmer mit dunkelblauer Eckcouch aus Leder, Sessel und Fernseher" draggable="false"></button>
         <button type="button" class="slide" data-photo="schlafzimmer-1" aria-label="Schlafzimmer vergrößern"><img loading="lazy" src="img/schlafzimmer-1-1600.webp" width="1600" height="900" alt="Schlafzimmer mit Doppelbett und großem Kleiderschrank" draggable="false"></button>
         <button type="button" class="slide" data-photo="schlafzimmer-2" aria-label="Zweites Schlafzimmer vergrößern"><img loading="lazy" src="img/schlafzimmer-2-1600.webp" width="1600" height="900" alt="Zweites Schlafzimmer mit breitem Metallbett" draggable="false"></button>
         <button type="button" class="slide" data-photo="sitzecke" aria-label="Sitzecke vergrößern"><img loading="lazy" src="img/sitzecke-1600.webp" width="1600" height="900" alt="Runder Tisch mit zwei Stühlen am Fenster" draggable="false"></button>
@@ -74,11 +95,16 @@
 
         <div class="booking__grid">
           <div class="calendar" data-calendar>
+            <div class="quick">
+              <button type="button" class="btn btn--line" data-cal-weekend>Freies Wochenende</button>
+              <button type="button" class="btn btn--line" data-cal-week>Freie Woche</button>
+            </div>
             <div class="calendar__bar">
               <button type="button" data-cal-prev aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
               <p data-cal-status aria-live="polite">Kalender wird geladen …</p>
               <button type="button" data-cal-next aria-label="Nächster Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
             </div>
+            <div class="strip" role="group" aria-label="Monat wählen" data-cal-strip></div>
             <div class="calendar__months" data-cal-months></div>
             <ul class="legend">
               <li><i class="legend__free"></i>frei</li>
@@ -141,7 +167,10 @@
 
     <section class="area" id="umgebung">
       <div class="area__photo pic">
-        <img loading="lazy" src="img/waldteich-1600.webp" srcset="img/waldteich-800.webp 800w, img/waldteich-1600.webp 1600w" sizes="100vw" width="1600" height="900" alt="Teich im Wald mit kleiner Sandbucht, umgeben von Birken und Eichen">
+        <picture>
+          <source media="(max-width: 700px) and (orientation: portrait)" srcset="img/waldteich-hoch.webp">
+          <img loading="lazy" src="img/waldteich-1600.webp" width="1600" height="900" alt="Teich im Wald mit kleiner Sandbucht">
+        </picture>
       </div>
       <div class="wrap area__grid">
         <h2>Draußen</h2>
@@ -179,10 +208,10 @@
 <path class="map__way" pathLength="1" d="M61 200C71 198 103 192 125 189C147 186 173 185 193 183C213 181 228 177 243 174C257 172 274 171 280 170"/><path class="map__way" pathLength="1" d="M546 366C531 356 480 328 454 309C427 290 408 266 386 252C364 237 338 233 321 223C305 213 293 198 286 189C279 180 281 173 280 170"/>
 <g class="map__town big"><circle cx="61" cy="200" r="6"/><text x="61" y="226" text-anchor="middle">Leipzig</text></g>
 <g class="map__town big"><circle cx="546" cy="366" r="6"/><text x="536" y="390" text-anchor="end">Dresden</text></g>
-<g class="map__town "><circle cx="286" cy="74" r="4"/><text x="276" y="79" text-anchor="end">Torgau</text></g>
-<g class="map__town "><circle cx="193" cy="183" r="4"/><text x="193" y="172" text-anchor="middle">Wurzen</text></g>
+<g class="map__town minor"><circle cx="286" cy="74" r="4"/><text x="276" y="79" text-anchor="end">Torgau</text></g>
+<g class="map__town minor"><circle cx="193" cy="183" r="4"/><text x="193" y="172" text-anchor="middle">Wurzen</text></g>
 <g class="map__town "><circle cx="324" cy="223" r="4"/><text x="318" y="243" text-anchor="end">Oschatz</text></g>
-<g class="map__town "><circle cx="389" cy="217" r="4"/><text x="398" y="209" text-anchor="start">Riesa</text></g>
+<g class="map__town minor"><circle cx="389" cy="217" r="4"/><text x="398" y="209" text-anchor="start">Riesa</text></g>
 <g class="map__town "><circle cx="285" cy="186" r="4"/><text x="276" y="200" text-anchor="end">Dahlen</text></g>
 <text class="map__name" x="371" y="137">Elbe</text><text class="map__name" x="140" y="109" text-anchor="end">Mulde</text><text class="map__name map__name--heath" x="275" y="123" text-anchor="middle">Dahlener Heide</text><circle class="map__car" r="7" style="offset-path:path('M61 200C71 198 103 192 125 189C147 186 173 185 193 183C213 181 228 177 243 174C257 172 274 171 280 170')"/><circle class="map__car" r="7" style="offset-path:path('M546 366C531 356 480 328 454 309C427 290 408 266 386 252C364 237 338 233 321 223C305 213 293 198 286 189C279 180 281 173 280 170')"/><g class="map__home"><circle cx="280" cy="170" r="9"/><text x="296" y="172">Schmannewitz</text></g></svg>
         </figure>
@@ -208,10 +237,10 @@
     </div>
   </footer>
 
-  <div class="dock" data-dock inert>
+  <aside class="dock" aria-label="Weiter zur Anfrage" data-dock inert>
     <p data-dock-text></p>
     <a class="btn" href="#belegung" data-dock-link>Freie Termine</a>
-  </div>
+  </aside>
 
   <dialog class="lightbox" data-lightbox aria-label="Fotos">
     <div class="lightbox__track" data-track></div>

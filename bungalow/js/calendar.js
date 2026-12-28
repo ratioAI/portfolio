@@ -1,119 +1,125 @@
-import { photoForMonth } from './seasons.js';
+import { Availability } from './availability.js';
+import { PageTurn } from './page-turn.js';
+import { photoForMonth } from './month-photos.js';
 import { onSwipe, tick } from './touch.js';
 import { MONTHS, WEEKDAYS, WEEKDAYS_SHORT, addDays, addMonths, diffDays, monthKey, nightsText, parseIso, prefersReducedMotion } from './util.js';
 
-const TURN_DURATION = 560;
+const ARROW_KEYS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 
-/**
- * Belegungskalender mit Zeitraumauswahl.
- * Eine "Nacht" gehört zu ihrem Anreisetag: Belegung 5.–8. heißt Nächte 5., 6., 7.
- * Am Abreisetag (8.) kann der nächste Gast anreisen.
- */
+/** Belegungskalender mit Auswahl von An- und Abreise. */
 export class Calendar {
-  constructor(root, { onChange } = {}) {
+  constructor(root, { onChange }) {
     this.root = root;
     this.monthsEl = root.querySelector('[data-cal-months]');
     this.statusEl = root.querySelector('[data-cal-status]');
-    this.prevBtn = root.querySelector('[data-cal-prev]');
-    this.nextBtn = root.querySelector('[data-cal-next]');
-    this.onChange = onChange ?? (() => {});
+    this.previousButton = root.querySelector('[data-cal-prev]');
+    this.nextButton = root.querySelector('[data-cal-next]');
+    this.strip = root.querySelector('[data-cal-strip]');
+    this.onChange = onChange;
 
-    this.nights = new Map();
+    this.availability = null;
     this.arrival = null;
     this.departure = null;
     this.mode = 'arrival';
-    this.hover = null;
-    this.focusIso = null;
+    this.hoveredDay = null;
+    this.focusedDay = null;
     this.message = null;
-    this.loaded = false;
 
-    this.prevBtn.addEventListener('click', () => this.shift(-1));
-    this.nextBtn.addEventListener('click', () => this.shift(1));
-    this.monthsEl.addEventListener('click', (e) => {
-      const btn = e.target.closest('.day[data-iso]');
-      if (btn && !this.ignoreNextClick) this.pick(btn.dataset.iso);
-    });
-    this.monthsEl.addEventListener('pointerover', (e) => {
-      const btn = e.target.closest('.day[data-iso]');
-      if (btn && e.pointerType === 'mouse' && btn.dataset.iso !== this.hover) {
-        this.hover = btn.dataset.iso;
-        this.paint();
-      }
-    });
-    this.monthsEl.addEventListener('pointerleave', () => {
-      this.hover = null;
-      this.paint();
-    });
-    this.enableSwipe();
-    this.monthsEl.addEventListener('keydown', (e) => this.keydown(e));
-
-    const mq = window.matchMedia('(min-width: 760px)');
-    this.visible = mq.matches ? 2 : 1;
-    mq.addEventListener('change', (ev) => {
-      this.visible = ev.matches ? 2 : 1;
-      this.clampStart();
-      this.render();
-    });
+    this.listenToClicks();
+    this.listenToHover();
+    this.listenToSwipes();
+    this.monthsEl.addEventListener('keydown', (event) => this.moveFocus(event));
+    this.followScreenWidth();
   }
 
   setData(data) {
-    this.today = data.today;
-    this.firstArrival = data.firstArrival;
-    this.lastDeparture = data.lastDeparture;
-    this.minNights = data.minNights;
-    this.maxNights = data.maxNights;
-    this.nights.clear();
-    for (const range of data.ranges) {
-      for (let d = range.start; d < range.end; d = addDays(d, 1)) {
-        // "booked" gewinnt vor "pending"
-        if (this.nights.get(d) !== 'booked') this.nights.set(d, range.state);
-      }
-    }
-    if (!this.start) this.start = monthKey(this.firstArrival);
-    if (this.arrival && !this.isRangeFree(this.arrival, this.departure ?? addDays(this.arrival, 1))) {
+    this.availability = new Availability(data);
+    this.start ??= this.availability.firstUsefulMonth();
+    if (this.arrival && !this.availability.isFree(this.arrival, this.departure ?? addDays(this.arrival, 1))) {
       this.arrival = null;
       this.departure = null;
       this.mode = 'arrival';
     }
-    this.loaded = true;
-    this.clampStart();
+    this.start = this.clampMonth(this.start);
+    this.renderStrip();
     this.render();
     this.emit();
   }
 
-  // ---------------------------------------------------------------- Regeln
+  // ---------- Bedienung
 
-  night(iso) {
-    return this.nights.get(iso) ?? null;
+  listenToClicks() {
+    this.previousButton.addEventListener('click', () => this.turnPage(-1));
+    this.nextButton.addEventListener('click', () => this.turnPage(1));
+    this.monthsEl.addEventListener('click', (event) => {
+      const day = event.target.closest('[data-iso]');
+      if (day && !this.ignoreNextClick) this.pick(day.dataset.iso);
+    });
+    this.strip.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-month]');
+      if (button) this.goToMonth(button.dataset.month);
+    });
+    this.root.querySelector('[data-cal-weekend]').addEventListener('click', () => this.selectStay(this.availability?.findWeekend()));
+    this.root.querySelector('[data-cal-week]').addEventListener('click', () => this.selectStay(this.availability?.findWeek()));
   }
 
-  canArrive(iso) {
-    return iso >= this.firstArrival && addDays(iso, this.minNights) <= this.lastDeparture && !this.night(iso);
+  listenToHover() {
+    this.monthsEl.addEventListener('pointerover', (event) => {
+      const day = event.target.closest('[data-iso]');
+      if (day && event.pointerType === 'mouse') this.setHoveredDay(day.dataset.iso);
+    });
+    this.monthsEl.addEventListener('pointerleave', () => this.setHoveredDay(null));
   }
 
-  /** Spätester möglicher Abreisetag ab einer Anreise: erste belegte Nacht oder Höchstdauer */
-  maxDepartureFor(arrival) {
-    let d = arrival;
-    const cap = addDays(arrival, this.maxNights);
-    while (d < cap && d < this.lastDeparture && !this.night(d)) d = addDays(d, 1);
-    return d;
+  setHoveredDay(day) {
+    if (day === this.hoveredDay) return;
+    this.hoveredDay = day;
+    this.paint();
   }
 
-  canDepart(iso) {
-    if (!this.arrival || iso <= this.arrival) return false;
-    return iso <= this.maxDepartureFor(this.arrival);
+  listenToSwipes() {
+    const CLICK_AFTER_SWIPE_MS = 600;
+    onSwipe(this.monthsEl, {
+      onStart: (direction) => {
+        this.ignoreNextClick = true;
+        setTimeout(() => (this.ignoreNextClick = false), CLICK_AFTER_SWIPE_MS);
+        return !prefersReducedMotion() && this.beginTurn(addMonths(this.start, direction * this.visibleMonths));
+      },
+      onMove: (progress) => this.turn?.moveTo(progress),
+      onEnd: (isDone) => {
+        if (!isDone) return this.undoTurn();
+        tick();
+        this.playTurn();
+      },
+    });
   }
 
-  isRangeFree(a, b) {
-    for (let d = a; d < b; d = addDays(d, 1)) if (this.night(d)) return false;
-    return true;
+  followScreenWidth() {
+    const wideScreen = window.matchMedia('(min-width: 760px)');
+    const update = () => {
+      this.visibleMonths = wideScreen.matches ? 2 : 1;
+      if (!this.availability) return;
+      this.start = this.clampMonth(this.start);
+      this.render();
+    };
+    wideScreen.addEventListener('change', update);
+    update();
   }
 
-  // ---------------------------------------------------------------- Auswahl
+  moveFocus(event) {
+    const day = event.target.closest('[data-iso]')?.dataset.iso;
+    if (!day || !(event.key in ARROW_KEYS)) return;
+    event.preventDefault();
+    this.focusedDay = addDays(day, ARROW_KEYS[event.key]);
+    if (!this.isMonthVisible(monthKey(this.focusedDay))) this.turnPage(ARROW_KEYS[event.key]);
+    else this.paint();
+    this.dayButton(this.focusedDay)?.focus();
+  }
+
+  // ---------- Auswahl
 
   setMode(mode) {
-    if (mode === 'departure' && !this.arrival) mode = 'arrival';
-    this.mode = mode;
+    this.mode = mode === 'departure' && this.arrival ? 'departure' : 'arrival';
     this.message = null;
     this.paint();
     this.emit();
@@ -122,324 +128,247 @@ export class Calendar {
   clear() {
     this.arrival = null;
     this.departure = null;
-    this.mode = 'arrival';
-    this.message = null;
-    this.render();
-    this.emit();
+    this.setMode('arrival');
   }
 
-  pick(iso) {
-    this.message = null;
-    const choosingDeparture = this.arrival && (this.mode === 'departure' || !this.departure);
-
-    if (choosingDeparture && iso > this.arrival && this.canDepart(iso)) {
-      const nights = diffDays(this.arrival, iso);
-      if (nights < this.minNights) {
-        this.message = `Mindestens ${nightsText(this.minNights)}. Bitte wählen Sie einen späteren Abreisetag.`;
-      } else {
-        this.departure = iso;
-        this.mode = 'arrival';
-      }
-    } else if (this.canArrive(iso)) {
-      if (this.mode === 'departure' && this.arrival && iso < this.arrival && this.departure && this.canDepartFrom(iso, this.departure)) {
-        this.arrival = iso; // Anreise nach vorn verschieben, Abreise behalten
-      } else {
-        this.arrival = iso;
-        this.departure = null;
-        this.mode = 'departure';
-      }
-    } else if (this.night(iso)) {
-      this.message = this.night(iso) === 'booked'
-        ? 'Dieser Tag ist schon belegt.'
-        : 'Für diesen Tag liegt schon eine Anfrage vor.';
-    } else if (iso < this.firstArrival) {
-      this.message = 'Dieser Tag liegt zu nah, bitte wählen Sie einen späteren.';
-    } else {
-      this.message = 'Dieser Tag lässt sich nicht wählen.';
+  selectStay(stay) {
+    if (!stay) {
+      this.message = 'Dafür ist gerade nichts frei.';
+      return this.emit();
     }
-
-    if (!this.message) tick();
-    this.focusIso = iso;
+    tick();
+    this.arrival = stay.arrival;
+    this.departure = stay.departure;
+    this.mode = 'arrival';
+    this.message = null;
+    this.goToMonth(monthKey(stay.arrival));
     this.paint();
     this.emit();
   }
 
-  canDepartFrom(arrival, departure) {
-    const n = diffDays(arrival, departure);
-    return n >= this.minNights && n <= this.maxNights && this.isRangeFree(arrival, departure);
+  pick(day) {
+    this.message = null;
+    const isChoosingDeparture = this.arrival && (this.mode === 'departure' || !this.departure);
+    if (isChoosingDeparture && this.availability.canDepart(this.arrival, day)) this.pickDeparture(day);
+    else if (this.availability.canArrive(day)) this.pickArrival(day);
+    else this.message = this.explainBlockedDay(day);
+
+    if (!this.message) tick();
+    this.focusedDay = day;
+    this.paint();
+    this.emit();
+  }
+
+  pickDeparture(day) {
+    const { minNights } = this.availability;
+    if (diffDays(this.arrival, day) < minNights) {
+      this.message = `Mindestens ${nightsText(minNights)}`;
+      return;
+    }
+    this.departure = day;
+    this.mode = 'arrival';
+  }
+
+  pickArrival(day) {
+    const canKeepDeparture = this.mode === 'departure' && this.departure && this.availability.canStay(day, this.departure);
+    this.arrival = day;
+    if (canKeepDeparture) return;
+    this.departure = null;
+    this.mode = 'departure';
+  }
+
+  explainBlockedDay(day) {
+    const state = this.availability.stateOfNight(day);
+    if (state === 'booked') return 'Dieser Tag ist belegt';
+    if (state === 'pending') return 'Dieser Tag ist schon angefragt';
+    return 'Dieser Tag ist nicht wählbar';
   }
 
   emit() {
-    this.onChange({
-      arrival: this.arrival,
-      departure: this.departure,
-      nights: this.arrival && this.departure ? diffDays(this.arrival, this.departure) : 0,
-      mode: this.mode,
-      message: this.message,
-    });
-    this.updateStatus();
+    const nights = this.departure ? diffDays(this.arrival, this.departure) : 0;
+    this.statusEl.textContent = this.message ?? (nights ? nightsText(nights) : this.arrival ? 'Abreisetag wählen' : 'Anreisetag wählen');
+    this.statusEl.classList.toggle('is-warning', Boolean(this.message));
+    this.onChange({ arrival: this.arrival, departure: this.departure, nights, mode: this.mode });
   }
 
-  updateStatus() {
-    if (!this.loaded) return;
-    if (this.message) this.statusEl.textContent = this.message;
-    else if (this.arrival && this.departure) this.statusEl.textContent = `${nightsText(diffDays(this.arrival, this.departure))} ausgewählt`;
-    else if (this.arrival) this.statusEl.textContent = 'Jetzt den Abreisetag wählen';
-    else this.statusEl.textContent = 'Anreisetag wählen';
+  // ---------- Blättern
+
+  clampMonth(month) {
+    const months = this.availability.months();
+    const last = months[Math.max(months.length - this.visibleMonths, 0)];
+    return month < months[0] ? months[0] : month > last ? last : month;
   }
 
-  // ---------------------------------------------------------------- Darstellung
-
-  clampStart() {
-    if (!this.firstArrival) return;
-    const first = monthKey(this.today ?? this.firstArrival);
-    const last = addMonths(monthKey(this.lastDeparture), 1 - this.visible);
-    if (this.start < first) this.start = first;
-    if (this.start > last) this.start = last < first ? first : last;
+  isMonthVisible(month) {
+    return month >= this.start && month < addMonths(this.start, this.visibleMonths);
   }
 
-  shift(dir) {
-    const turn = this.beginTurn(dir);
-    if (!turn) return;
-    if (prefersReducedMotion()) this.finishTurn();
-    else turn.play();
+  turnPage(direction) {
+    this.moveTo(addMonths(this.start, Math.sign(direction) * this.visibleMonths));
   }
+
+  goToMonth(month) {
+    if (!this.isMonthVisible(month)) this.moveTo(month);
+  }
+
+  moveTo(month) {
+    if (!this.beginTurn(month)) return;
+    if (prefersReducedMotion()) this.endTurn();
+    else this.playTurn();
+  }
+
+  /** Bereitet das Umblättern vor. Gibt false zurück, wenn es dort nicht weitergeht. */
+  beginTurn(month) {
+    if (!this.availability) return false;
+    this.endTurn();
+    const target = this.clampMonth(month);
+    if (target === this.start) return false;
+    this.previousStart = this.start;
+    this.start = target;
+    this.turn = new PageTurn(this.monthsEl, this.renderSheets(), target > this.previousStart ? 1 : -1);
+    this.updateNavigation();
+    this.paint();
+    return true;
+  }
+
+  async playTurn() {
+    const { turn } = this;
+    if ((await turn?.play()) && turn === this.turn) this.endTurn();
+  }
+
+  async undoTurn() {
+    const { turn } = this;
+    if (!(await turn?.undo()) || turn !== this.turn) return;
+    this.start = this.previousStart;
+    this.render();
+  }
+
+  endTurn() {
+    this.turn?.remove();
+    this.turn = null;
+  }
+
+  // ---------- Darstellung
 
   render() {
-    if (!this.loaded) return;
-    this.turn = null;
-    this.root.style.setProperty('--months', this.visible);
+    this.endTurn();
+    this.root.style.setProperty('--months', this.visibleMonths);
     this.monthsEl.replaceChildren(...this.renderSheets());
     this.updateNavigation();
     this.paint();
   }
 
   renderSheets() {
-    return Array.from({ length: this.visible }, (_, i) => this.renderMonth(addMonths(this.start, i)));
+    return Array.from({ length: this.visibleMonths }, (_, i) => createMonthSheet(addMonths(this.start, i)));
+  }
+
+  renderStrip() {
+    this.strip.replaceChildren(...this.availability.months().map((month) => createStripButton(month, this.availability.countArrivalDays(month))));
   }
 
   updateNavigation() {
-    this.prevBtn.disabled = this.start <= monthKey(this.today ?? this.firstArrival);
-    this.nextBtn.disabled = addMonths(this.start, this.visible) > monthKey(this.lastDeparture);
-  }
-
-  // ---------------------------------------------------------------- Umblättern
-
-  /**
-   * Legt alte und neue Monatsblätter übereinander und bereitet das Umblättern wie bei einem Wandkalender vor.
-   * Die Animation steht zunächst still, damit eine Wischgeste sie führen kann.
-   */
-  beginTurn(dir) {
-    if (this.turn) this.finishTurn();
-    const previousStart = this.start;
-    this.start = addMonths(this.start, dir * this.visible);
-    this.clampStart();
-    if (this.start === previousStart) return null;
-
-    const oldSheets = [...this.monthsEl.querySelectorAll('.month')];
-    const places = oldSheets.map((sheet) => [sheet.offsetLeft, sheet.offsetTop, sheet.offsetWidth, sheet.offsetHeight]);
-    const newSheets = this.renderSheets();
-    this.monthsEl.replaceChildren(...newSheets);
-    oldSheets.forEach((sheet, i) => {
-      const [left, top, width, height] = places[i];
-      sheet.classList.add('is-leaving');
-      sheet.inert = true;
-      Object.assign(sheet.style, { position: 'absolute', zIndex: dir > 0 ? 3 : 1, left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
-      this.monthsEl.append(sheet);
-    });
-    if (dir < 0) newSheets.forEach((sheet) => (sheet.style.zIndex = 2));
-    this.updateNavigation();
-    this.paint();
-
-    const flat = { transform: 'rotateX(0deg)', filter: 'brightness(1)' };
-    const lifted = { transform: 'rotateX(96deg)', filter: 'brightness(0.6)' };
-    const animations = (dir > 0 ? oldSheets : newSheets).map((sheet) => {
-      const animation = sheet.animate(dir > 0 ? [flat, lifted] : [lifted, flat], { duration: TURN_DURATION, easing: 'ease-in-out', fill: 'both' });
-      animation.pause();
-      return animation;
-    });
-
-    const turn = {
-      moveTo: (progress) => animations.forEach((animation) => (animation.currentTime = progress * TURN_DURATION)),
-      play: () => {
-        animations.forEach((animation) => animation.play());
-        animations[0].finished.then(() => this.turn === turn && this.finishTurn(), () => {});
-      },
-      undo: () => {
-        animations.forEach((animation) => animation.reverse());
-        animations[0].finished.then(() => {
-          if (this.turn !== turn) return;
-          this.start = previousStart;
-          this.render();
-        }, () => {});
-      },
-      end: () => animations.forEach((animation) => animation.cancel()),
-    };
-    this.turn = turn;
-    return turn;
-  }
-
-  finishTurn() {
-    this.turn.end();
-    this.turn = null;
-    this.monthsEl.querySelectorAll('.is-leaving').forEach((sheet) => sheet.remove());
-    this.monthsEl.querySelectorAll('.month').forEach((sheet) => (sheet.style.zIndex = ''));
-  }
-
-  enableSwipe() {
-    onSwipe(this.monthsEl, {
-      onStart: (dir) => {
-        this.ignoreNextClick = true;
-        setTimeout(() => (this.ignoreNextClick = false), 600);
-        return this.loaded && !prefersReducedMotion() && this.beginTurn(dir) !== null;
-      },
-      onMove: (progress) => this.turn?.moveTo(progress),
-      onEnd: (isDone) => {
-        if (!isDone) return this.turn?.undo();
-        tick();
-        this.turn?.play();
-      },
-    });
-  }
-
-  renderMonth(key) {
-    const [y, m] = key.split('-').map(Number);
-    const wrap = document.createElement('div');
-    wrap.className = 'month';
-    const photo = document.createElement('img');
-    const { name, focus } = photoForMonth(m);
-    photo.className = 'month__photo';
-    photo.src = `img/${name}-800.webp`;
-    photo.style.objectPosition = focus;
-    photo.alt = '';
-    wrap.appendChild(photo);
-
-    const title = document.createElement('h3');
-    title.className = 'month__title';
-    title.textContent = `${MONTHS[m - 1]} ${y}`;
-    wrap.appendChild(title);
-
-    const grid = document.createElement('div');
-    grid.className = 'month__grid';
-    grid.setAttribute('role', 'grid');
-    grid.setAttribute('aria-label', `${MONTHS[m - 1]} ${y}`);
-    for (const dow of WEEKDAYS_SHORT) {
-      const h = document.createElement('div');
-      h.className = 'month__dow';
-      h.textContent = dow;
-      h.setAttribute('aria-hidden', 'true');
-      grid.appendChild(h);
+    this.previousButton.disabled = this.clampMonth(addMonths(this.start, -1)) === this.start;
+    this.nextButton.disabled = this.clampMonth(addMonths(this.start, 1)) === this.start;
+    for (const button of this.strip.children) {
+      button.setAttribute('aria-pressed', String(this.isMonthVisible(button.dataset.month)));
     }
-
-    const firstIso = `${key}-01`;
-    const offset = (parseIso(firstIso).getUTCDay() + 6) % 7;
-    for (let i = 0; i < offset; i++) {
-      const empty = document.createElement('span');
-      empty.className = 'day is-empty';
-      grid.appendChild(empty);
-    }
-    const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
-    for (let d = 1; d <= daysInMonth; d++) {
-      const iso = `${key}-${String(d).padStart(2, '0')}`;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'day';
-      btn.dataset.iso = iso;
-      btn.tabIndex = -1;
-      const label = document.createElement('span');
-      label.textContent = d;
-      btn.appendChild(label);
-      grid.appendChild(btn);
-    }
-    wrap.appendChild(grid);
-    return wrap;
+    const current = this.strip.querySelector('[aria-pressed="true"]');
+    const left = current.offsetLeft - (this.strip.clientWidth - current.offsetWidth * this.visibleMonths) / 2;
+    this.strip.scrollTo({ left, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
   }
 
-  /** Aktualisiert nur Klassen und Beschriftungen, ohne neu aufzubauen */
+  currentSheets() {
+    return [...this.monthsEl.querySelectorAll('.month:not(.is-leaving)')];
+  }
+
+  dayButton(day) {
+    return this.monthsEl.querySelector(`.month:not(.is-leaving) [data-iso="${day}"]`);
+  }
+
+  /** Aktualisiert Farben und Beschriftungen der sichtbaren Tage. */
   paint() {
-    if (!this.loaded) return;
-    const preview =
-      this.arrival && !this.departure && this.hover && this.hover > this.arrival && this.canDepart(this.hover)
-        ? this.hover
-        : null;
-    const rangeEnd = this.departure ?? preview;
-    let focusTarget = null;
-
-    for (const btn of this.monthsEl.querySelectorAll('.month:not(.is-leaving) .day[data-iso]')) {
-      const iso = btn.dataset.iso;
-      const nightState = this.night(iso);
-      const morningState = this.night(addDays(iso, -1));
-      const past = iso < this.firstArrival;
-
-      const arrivable = this.canArrive(iso);
-      const departable = this.arrival && !this.departure && this.mode === 'departure' && this.canDepart(iso);
-      const selectable = arrivable || departable || (this.mode === 'departure' && this.arrival && this.departure && this.canDepart(iso));
-      const tooShort = departable && diffDays(this.arrival, iso) < this.minNights;
-
-      const cls = ['day'];
-      if (iso === this.today) cls.push('is-today');
-      if (nightState && morningState) cls.push('fill-full', `st-${nightState}`);
-      else if (nightState) cls.push('fill-in', `st-${nightState}`);
-      else if (morningState) cls.push('fill-out', `st-${morningState}`);
-      if (iso === this.arrival) cls.push('is-start');
-      if (rangeEnd && iso === rangeEnd) cls.push('is-end');
-      if (this.arrival && rangeEnd && iso >= this.arrival && iso <= rangeEnd) cls.push(this.departure ? 'in-range' : 'in-preview');
-      if (tooShort) cls.push('too-short');
-      btn.className = cls.join(' ');
-      if (this.departure && iso >= this.arrival) btn.style.setProperty('--n', diffDays(this.arrival, iso));
-
-      const disabled = past || !selectable;
-      btn.setAttribute('aria-disabled', disabled ? 'true' : 'false');
-      btn.setAttribute('aria-pressed', iso === this.arrival || iso === this.departure ? 'true' : 'false');
-
-      const d = parseIso(iso);
-      let state = 'frei';
-      if (nightState === 'booked') state = 'belegt';
-      else if (nightState === 'pending') state = 'angefragt';
-      else if (morningState) state = 'Abreisetag anderer Gäste, Anreise möglich';
-      if (past) state = 'nicht wählbar';
-      let role = '';
-      if (iso === this.arrival) role = ', Ihre Anreise';
-      if (iso === this.departure) role = ', Ihre Abreise';
-      btn.setAttribute('aria-label', `${WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()}. ${MONTHS[d.getUTCMonth()]}: ${state}${role}`);
-
-      if (iso === this.focusIso) focusTarget = btn;
-      btn.tabIndex = -1;
+    if (!this.availability) return;
+    const buttons = this.currentSheets().flatMap((sheet) => [...sheet.querySelectorAll('[data-iso]')]);
+    for (const button of buttons) {
+      const day = button.dataset.iso;
+      button.className = this.describeLook(day).join(' ');
+      button.setAttribute('aria-disabled', String(!this.isSelectable(day)));
+      button.setAttribute('aria-pressed', String(day === this.arrival || day === this.departure));
+      button.setAttribute('aria-label', this.describeDay(day));
+      button.style.setProperty('--n', this.departure && day >= this.arrival ? diffDays(this.arrival, day) : 0);
+      button.tabIndex = -1;
     }
 
-    // Roving Tabindex: genau ein Tag ist per Tab erreichbar
-    if (!focusTarget) {
-      focusTarget =
-        this.monthsEl.querySelector('.day.is-start') ??
-        this.monthsEl.querySelector('.day[aria-disabled="false"]') ??
-        this.monthsEl.querySelector('.day[data-iso]');
-    }
-    if (focusTarget) focusTarget.tabIndex = 0;
+    // Per Tab ist immer genau ein Tag erreichbar, von dort geht es mit den Pfeiltasten weiter.
+    const entry = this.dayButton(this.focusedDay) ?? this.dayButton(this.arrival) ?? buttons.find((button) => button.ariaDisabled === 'false') ?? buttons[0];
+    entry.tabIndex = 0;
   }
 
-  keydown(e) {
-    const btn = e.target.closest('.day[data-iso]');
-    if (!btn) return;
-    const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
-    if (!(e.key in moves)) return;
-    e.preventDefault();
-    const target = addDays(btn.dataset.iso, moves[e.key]);
-    const visibleFirst = `${this.start}-01`;
-    const visibleEnd = `${addMonths(this.start, this.visible)}-01`;
-    this.focusIso = target;
-    if (target < visibleFirst && !this.prevBtn.disabled) this.shift(-1);
-    else if (target >= visibleEnd && !this.nextBtn.disabled) this.shift(1);
-    else this.paint();
-    const next = this.monthsEl.querySelector(`.day[data-iso="${target}"]`);
-    if (next) next.focus();
+  isSelectable(day) {
+    const isPossibleDeparture = this.arrival && this.mode === 'departure' && this.availability.canDepart(this.arrival, day);
+    return Boolean(isPossibleDeparture) || this.availability.canArrive(day);
   }
 
-  showMonthOf(iso) {
-    const key = monthKey(iso);
-    if (key < this.start || key >= addMonths(this.start, this.visible)) {
-      this.start = key;
-      this.clampStart();
-      this.render();
-    }
+  /** Ende der Auswahl oder, solange noch gewählt wird, der Tag unter dem Mauszeiger. */
+  selectionEnd() {
+    if (this.departure || !this.arrival || !this.hoveredDay) return this.departure;
+    return this.availability.canDepart(this.arrival, this.hoveredDay) ? this.hoveredDay : null;
   }
+
+  describeLook(day) {
+    const tonight = this.availability.stateOfNight(day);
+    const lastNight = this.availability.stateOfNight(addDays(day, -1));
+    const end = this.selectionEnd();
+    const look = ['day'];
+    if (day === this.availability.today) look.push('is-today');
+    if (tonight || lastNight) look.push(`st-${tonight ?? lastNight}`, tonight && lastNight ? 'fill-full' : tonight ? 'fill-in' : 'fill-out');
+    if (day === this.arrival) look.push('is-start');
+    if (end && day === end) look.push('is-end');
+    if (end && day >= this.arrival && day <= end) look.push(this.departure ? 'in-range' : 'in-preview');
+    return look;
+  }
+
+  describeDay(day) {
+    const date = parseIso(day);
+    const name = `${WEEKDAYS[date.getUTCDay()]}, ${date.getUTCDate()}. ${MONTHS[date.getUTCMonth()]}`;
+    if (day === this.arrival) return `${name}, Ihre Anreise`;
+    if (day === this.departure) return `${name}, Ihre Abreise`;
+    const state = { booked: 'belegt', pending: 'angefragt' }[this.availability.stateOfNight(day)];
+    return `${name}, ${state ?? (this.isSelectable(day) ? 'frei' : 'nicht wählbar')}`;
+  }
+}
+
+function createMonthSheet(month) {
+  const [year, number] = month.split('-').map(Number);
+  const title = `${MONTHS[number - 1]} ${year}`;
+  const { name, focus } = photoForMonth(number);
+  const emptyDays = (parseIso(`${month}-01`).getUTCDay() + 6) % 7;
+  const daysInMonth = new Date(Date.UTC(year, number, 0)).getUTCDate();
+
+  const sheet = document.createElement('div');
+  sheet.className = 'month';
+  sheet.setAttribute('role', 'group');
+  sheet.setAttribute('aria-label', title);
+  sheet.innerHTML = `
+    <img class="month__photo" src="img/${name}-800.webp" alt="" style="object-position: ${focus}" loading="lazy" draggable="false">
+    <h3 class="month__title">${title}</h3>
+    <div class="month__grid">
+      ${WEEKDAYS_SHORT.map((weekday) => `<span class="month__dow" aria-hidden="true">${weekday}</span>`).join('')}
+      ${'<span></span>'.repeat(emptyDays)}
+      ${Array.from({ length: daysInMonth }, (_, i) => `<button type="button" data-iso="${month}-${String(i + 1).padStart(2, '0')}"><span>${i + 1}</span></button>`).join('')}
+    </div>`;
+  return sheet;
+}
+
+function createStripButton(month, freeDays) {
+  const [year, number] = month.split('-').map(Number);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.month = month;
+  button.disabled = freeDays === 0;
+  button.innerHTML = `
+    <span class="visually-hidden">${MONTHS[number - 1]} ${year}</span>
+    <b aria-hidden="true">${MONTHS[number - 1].slice(0, 3)}</b>
+    <small aria-hidden="true">${number === 1 ? year : ''}</small>`;
+  return button;
 }
