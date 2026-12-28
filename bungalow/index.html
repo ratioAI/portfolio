@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Ferienbungalow in Schmannewitz, Dahlener Heide</title>
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ferienbungalow mit zwei Schlafzimmern und Garten in Schmannewitz (04774 Dahlen), Dahlener Heide. Freie Termine im Kalender ansehen und unverbindlich anfragen.">
+  <meta name="theme-color" content="#17382c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ferienbungalow in Schmannewitz">
+  <meta property="og:description" content="Zwei Schlafzimmer, Garten und die Dahlener Heide vor der Tür. Freie Termine ansehen und anfragen.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/alegreya-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#bungalow">Zum Inhalt springen</a>
+
+  <i class="hero-range" data-hero-range aria-hidden="true"></i>
+  <section class="hero" id="start">
+    <header class="nav">
+      <a class="nav__home" href="#top" aria-label="Ferienbungalows Schmannewitz, zum Anfang"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16 16 5l13 11v12H3z"/><path class="nav__door" d="M12.5 28v-8h7v8z"/></svg></a>
+      <nav aria-label="Hauptnavigation">
+        <a href="#bungalow">Bungalow</a>
+        <a href="#belegung">Termine</a>
+        <a href="#umgebung">Umgebung</a>
+        <a href="#anfahrt">Anfahrt</a>
+      </nav>
+    </header>
+
+    <div class="hero__view" data-hero-view>
+      <canvas class="hero__air" data-hero-air aria-hidden="true"></canvas>
+      <div class="seasons" role="group" aria-label="Schmannewitz im Jahreslauf" data-seasons>
+        <i class="seasons__mark" aria-hidden="true"></i>
+        <button type="button" data-season="spring">Frühling</button>
+        <button type="button" data-season="summer">Sommer</button>
+        <button type="button" data-season="autumn">Herbst</button>
+        <button type="button" data-season="winter">Winter</button>
+      </div>
+    </div>
+
+    <div class="hero__text">
+      <h1>Ferienbungalow in Schmannewitz</h1>
+      <a class="btn" href="#belegung">Freie Termine</a>
+    </div>
+  </section>
+
+  <main data-bungalow="bungalow-1">
+
+    <section class="rooms" id="bungalow">
+      <div class="wrap rooms__head">
+        <h2>Drinnen</h2>
+        <div class="rooms__nav">
+          <button type="button" class="square" data-gallery-prev aria-label="Vorheriges Foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="square" data-gallery-next aria-label="Nächstes Foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div class="gallery" data-gallery>
+        <button type="button" class="slide" data-photo="wohnzimmer" aria-label="Wohnzimmer vergrößern"><img src="img/wohnzimmer-1600.webp" width="1600" height="900" alt="Wohnzimmer mit dunkelblauer Eckcouch aus Leder, Sessel und Fernseher" draggable="false"></button>
+        <button type="button" class="slide" data-photo="schlafzimmer-1" aria-label="Schlafzimmer vergrößern"><img loading="lazy" src="img/schlafzimmer-1-1600.webp" width="1600" height="900" alt="Schlafzimmer mit Doppelbett und großem Kleiderschrank" draggable="false"></button>
+        <button type="button" class="slide" data-photo="schlafzimmer-2" aria-label="Zweites Schlafzimmer vergrößern"><img loading="lazy" src="img/schlafzimmer-2-1600.webp" width="1600" height="900" alt="Zweites Schlafzimmer mit breitem Metallbett" draggable="false"></button>
+        <button type="button" class="slide" data-photo="sitzecke" aria-label="Sitzecke vergrößern"><img loading="lazy" src="img/sitzecke-1600.webp" width="1600" height="900" alt="Runder Tisch mit zwei Stühlen am Fenster" draggable="false"></button>
+      </div>
+      <div class="wrap"><div class="gallery__bar" aria-hidden="true"><i data-gallery-bar></i></div>
+        <dl class="facts" data-facts></dl>
+        <p class="facts__note" data-sample hidden>Beispielwerte</p>
+      </div>
+    </section>
+
+    <section class="booking" id="belegung">
+      <div class="wrap">
+        <h2>Wann möchten Sie kommen?</h2>
+
+        <div class="booking__grid">
+          <div class="calendar" data-calendar>
+            <div class="calendar__bar">
+              <button type="button" data-cal-prev aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <p data-cal-status aria-live="polite">Kalender wird geladen …</p>
+              <button type="button" data-cal-next aria-label="Nächster Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            </div>
+            <div class="calendar__months" data-cal-months></div>
+            <ul class="legend">
+              <li><i class="legend__free"></i>frei</li>
+              <li><i class="legend__pending"></i>angefragt</li>
+              <li><i class="legend__booked"></i>belegt</li>
+              <li><i class="legend__chosen"></i>Ihre Auswahl</li>
+            </ul>
+          </div>
+
+          <div class="planner" data-planner>
+            <div class="planner__dates">
+              <button type="button" data-pick="arrival"><span data-out="arrivalLabel">Anreise</span><strong data-out="arrival">Tag wählen</strong></button>
+              <button type="button" data-pick="departure"><span data-out="departureLabel">Abreise</span><strong data-out="departure">Tag wählen</strong></button>
+            </div>
+
+            <p class="planner__hint" data-out="hint" hidden>Den Preis nennen wir Ihnen in unserer Antwort.</p>
+            <div class="price" data-price hidden>
+              <p><span data-out="nightsLine"></span><span data-out="nightsTotal"></span></p>
+              <p data-cleaning-row><span>Endreinigung</span><span data-out="cleaning"></span></p>
+              <p class="price__total"><span data-out="totalLabel">Voraussichtlich</span><span data-out="total"></span></p>
+            </div>
+
+            <form data-request novalidate>
+              <div class="stepper" data-stepper="adults" data-min="1">
+                <span>Erwachsene</span>
+                <button type="button" data-step="-1" aria-label="Ein Erwachsener weniger">−</button>
+                <output data-value>2</output>
+                <button type="button" data-step="1" aria-label="Ein Erwachsener mehr">+</button>
+              </div>
+              <div class="stepper" data-stepper="children" data-min="0">
+                <span>Kinder</span>
+                <button type="button" data-step="-1" aria-label="Ein Kind weniger">−</button>
+                <output data-value>0</output>
+                <button type="button" data-step="1" aria-label="Ein Kind mehr">+</button>
+              </div>
+              <label class="check" data-pets hidden><input id="f-pets" type="checkbox" name="pets"><span>Wir bringen ein Haustier mit</span></label>
+
+              <div class="field"><label for="f-name">Ihr Name</label><input id="f-name" name="name" autocomplete="name" required maxlength="120"></div>
+              <div class="field"><label for="f-email">E-Mail</label><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200"></div>
+              <div class="field"><label for="f-phone">Telefon (freiwillig)</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
+              <div class="field"><label for="f-message">Nachricht (freiwillig)</label><textarea id="f-message" name="message" rows="3" maxlength="2000"></textarea></div>
+              <div class="trap" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
+              <label class="check"><input id="f-privacy" type="checkbox" name="privacy" required><span><a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen</span></label>
+
+              <p class="error" data-error role="alert" hidden></p>
+              <button class="btn btn--block" type="submit" data-submit>Anfrage senden</button>
+              <p class="planner__fine">Unverbindlich</p>
+            </form>
+
+            <div class="sent" data-sent hidden tabindex="-1">
+              <svg class="sent__check" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M8 25l11 11 21-24"/></svg>
+              <h3>Anfrage gesendet</h3>
+              <p>Nummer <strong data-out="reference"></strong>. Die Bestätigung kommt per Mail.</p>
+              <button type="button" class="btn btn--line" data-again>Weiteren Zeitraum anfragen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="area" id="umgebung">
+      <div class="area__photo pic">
+        <img loading="lazy" src="img/waldteich-1600.webp" srcset="img/waldteich-800.webp 800w, img/waldteich-1600.webp 1600w" sizes="100vw" width="1600" height="900" alt="Teich im Wald mit kleiner Sandbucht, umgeben von Birken und Eichen">
+      </div>
+      <div class="wrap area__grid">
+        <h2>Draußen</h2>
+        <ul class="places">
+          <li><h3>Waldbad</h3><span>im Ort</span></li>
+          <li><h3>Bockwindmühle</h3><span>im Ort</span></li>
+          <li><h3>Bauernmuseum</h3><span>im Ort</span></li>
+          <li><h3>Dammühlenteich</h3><span>bei Ochsensaal</span></li>
+          <li><h3>Schloss Dahlen</h3><span>3,5 km</span></li>
+          <li><h3>Rundwanderweg</h3><span>9 km lang</span></li>
+        </ul>
+      </div>
+      <div class="area__pair">
+        <button type="button" class="pic" data-photo="rapsfeld" aria-label="Foto vom Rapsfeld vergrößern"><img loading="lazy" src="img/rapsfeld-1600.webp" srcset="img/rapsfeld-800.webp 800w, img/rapsfeld-1600.webp 1600w" sizes="(min-width: 700px) 60vw, 100vw" width="1600" height="900" alt="Blühendes Rapsfeld unter blauem Himmel, dahinter Wald"></button>
+        <button type="button" class="pic" data-photo="winterabend" aria-label="Foto vom verschneiten Garten mit Mond vergrößern"><img loading="lazy" src="img/winterabend-1600.webp" srcset="img/winterabend-800.webp 800w, img/winterabend-1600.webp 1600w" sizes="(min-width: 700px) 40vw, 100vw" width="1600" height="2133" alt="Verschneite Büsche und Kiefern, darüber der Mond am klaren Himmel"></button>
+      </div>
+    </section>
+
+    <section class="arrival" id="anfahrt">
+      <div class="wrap arrival__grid">
+        <div>
+          <h2>Anfahrt</h2>
+          <address data-address>04774 Dahlen, Ortsteil Schmannewitz</address>
+          <dl>
+            <div><dt>Auto</dt><dd>unter 1,5 Stunden ab Leipzig oder Dresden</dd></div>
+            <div><dt>Bahn</dt><dd>RE 50 bis Oschatz, dann Bus 781</dd></div>
+          </dl>
+          <a class="btn btn--dark" data-map-link href="https://www.openstreetmap.org/search?query=Schmannewitz%2C%2004774%20Dahlen" target="_blank" rel="noopener">Karte öffnen</a>
+        </div>
+        <figure>
+          <svg class="map" viewBox="0 0 600 425" role="img" aria-label="Lageskizze: Schmannewitz liegt zwischen Leipzig im Westen und Dresden im Südosten, zwischen Mulde und Elbe">
+<ellipse class="map__heath" cx="275" cy="149" rx="44" ry="33"/>
+<path class="map__river" d="M600 400C592 394 565 373 550 363C535 354 523 354 507 343C491 333 468 313 454 300C439 288 432 283 421 269C411 255 402 230 393 217C384 204 373 203 368 192C363 180 367 161 361 149C354 137 340 132 329 120C317 108 304 90 289 74C275 59 255 44 243 29C230 13 219 -10 214 -17"/><path class="map__river" d="M214 326C210 315 192 277 189 260C187 243 200 236 200 223C200 210 195 194 189 183C183 172 170 163 164 154C158 146 157 142 154 132C150 121 146 104 143 91C140 79 145 70 136 57C127 45 103 30 89 17C76 5 60 -11 54 -17"/>
+<path class="map__rail" d="M64 197C74 197 104 196 125 194C146 193 172 185 193 186C214 186 235 196 250 197C265 199 270 190 282 193C294 197 304 215 321 219C339 223 370 212 389 217C408 223 420 234 436 252C451 269 464 300 482 320C501 340 536 363 546 372"/>
+<path class="map__way" pathLength="1" d="M61 200C71 198 103 192 125 189C147 186 173 185 193 183C213 181 228 177 243 174C257 172 274 171 280 170"/><path class="map__way" pathLength="1" d="M546 366C531 356 480 328 454 309C427 290 408 266 386 252C364 237 338 233 321 223C305 213 293 198 286 189C279 180 281 173 280 170"/>
+<g class="map__town big"><circle cx="61" cy="200" r="6"/><text x="61" y="226" text-anchor="middle">Leipzig</text></g>
+<g class="map__town big"><circle cx="546" cy="366" r="6"/><text x="536" y="390" text-anchor="end">Dresden</text></g>
+<g class="map__town "><circle cx="286" cy="74" r="4"/><text x="276" y="79" text-anchor="end">Torgau</text></g>
+<g class="map__town "><circle cx="193" cy="183" r="4"/><text x="193" y="172" text-anchor="middle">Wurzen</text></g>
+<g class="map__town "><circle cx="324" cy="223" r="4"/><text x="318" y="243" text-anchor="end">Oschatz</text></g>
+<g class="map__town "><circle cx="389" cy="217" r="4"/><text x="398" y="209" text-anchor="start">Riesa</text></g>
+<g class="map__town "><circle cx="285" cy="186" r="4"/><text x="276" y="200" text-anchor="end">Dahlen</text></g>
+<text class="map__name" x="371" y="137">Elbe</text><text class="map__name" x="140" y="109" text-anchor="end">Mulde</text><text class="map__name map__name--heath" x="275" y="123" text-anchor="middle">Dahlener Heide</text><circle class="map__car" r="7" style="offset-path:path('M61 200C71 198 103 192 125 189C147 186 173 185 193 183C213 181 228 177 243 174C257 172 274 171 280 170')"/><circle class="map__car" r="7" style="offset-path:path('M546 366C531 356 480 328 454 309C427 290 408 266 386 252C364 237 338 233 321 223C305 213 293 198 286 189C279 180 281 173 280 170')"/><g class="map__home"><circle cx="280" cy="170" r="9"/><text x="296" y="172">Schmannewitz</text></g></svg>
+        </figure>
+      </div>
+    </section>
+
+    <section class="faq" id="fragen">
+      <div class="wrap faq__grid">
+        <h2>Fragen</h2>
+        <div>
+          <details name="faq"><summary>Ist mein Zeitraum reserviert?</summary><p>Bis zu unserer Antwort ist er höchstens sieben Tage vorgemerkt. Gebucht ist er mit der Zusage per Mail.</p></details>
+          <details name="faq"><summary>Anreise, wenn andere abreisen?</summary><p>Geht. Halb markierte Tage im Kalender sind wählbar.</p></details>
+          <details name="faq"><summary>Wie wird bezahlt?</summary><p>Das klären wir nach der Zusage direkt mit Ihnen.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p><strong>Ferienbungalows Schmannewitz</strong><br><span data-contact></span></p>
+      <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
+    </div>
+  </footer>
+
+  <div class="dock" data-dock inert>
+    <p data-dock-text></p>
+    <a class="btn" href="#belegung" data-dock-link>Freie Termine</a>
+  </div>
+
+  <dialog class="lightbox" data-lightbox aria-label="Fotos">
+    <div class="lightbox__track" data-track></div>
+    <div class="lightbox__bar"><p data-count></p><button type="button" class="square" data-close aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  </dialog>
+
+  <script src="js/demo.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
