@@ -3,7 +3,7 @@ import { Calendar } from './calendar.js';
 import { formatMoney, formatShort, nightsText, prefersReducedMotion, weekday } from './util.js';
 
 /** Verbindet Kalender, Preis und Anfrageformular. */
-export function initBooking({ slug, bungalow }) {
+export function initBooking({ slug, bungalow, onSelection }) {
   const section = document.querySelector('#belegung');
   const calendarBox = section.querySelector('[data-calendar]');
   const planner = section.querySelector('[data-planner]');
@@ -63,7 +63,7 @@ export function initBooking({ slug, bungalow }) {
     }),
   );
 
-  function showSelection({ arrival, departure, nights, mode, message }) {
+  function showSelection({ arrival, departure, nights, mode }) {
     out('arrival').textContent = arrival ? formatShort(arrival) : 'Tag wählen';
     out('departure').textContent = departure ? formatShort(departure) : 'Tag wählen';
     out('arrivalLabel').textContent = arrival ? `Anreise, ${weekday(arrival)}` : 'Anreise';
@@ -75,15 +75,9 @@ export function initBooking({ slug, bungalow }) {
     form.classList.toggle('is-locked', !isComplete);
     form.inert = !isComplete;
 
-    const hint = out('hint');
-    hint.classList.toggle('is-warning', Boolean(message));
-    if (message) hint.textContent = message;
-    else if (!arrival) hint.textContent = `Der Mindestaufenthalt ist ${nightsText(bungalow.minNights)}.`;
-    else if (!departure) hint.textContent = 'Jetzt fehlt noch der Abreisetag.';
-    else if (!bungalow.pricePerNight) hint.textContent = `${nightsText(nights)}. Den Preis nennen wir Ihnen in unserer Antwort.`;
-    else hint.textContent = `Der genaue Preis steht in unserer Zusage.`;
-
+    out('hint').hidden = !isComplete || Boolean(bungalow.pricePerNight);
     showPrice(isComplete && bungalow.pricePerNight ? nights : 0);
+    onSelection({ arrival, departure, total: isComplete ? priceFor(nights) : null });
   }
 
   function showPrice(nights) {
@@ -97,7 +91,11 @@ export function initBooking({ slug, bungalow }) {
     out('nightsTotal').textContent = formatMoney(nights * bungalow.pricePerNight);
     planner.querySelector('[data-cleaning-row]').hidden = !cleaning;
     out('cleaning').textContent = formatMoney(cleaning);
-    countTotalTo(nights * bungalow.pricePerNight + cleaning);
+    countTotalTo(priceFor(nights));
+  }
+
+  function priceFor(nights) {
+    return bungalow.pricePerNight ? nights * bungalow.pricePerNight + (bungalow.cleaningFee ?? 0) : null;
   }
 
   function countTotalTo(total) {
@@ -184,8 +182,10 @@ export function initBooking({ slug, bungalow }) {
     sent.hidden = !isSent;
     form.hidden = isSent;
     datesBox.hidden = isSent;
-    out('hint').hidden = isSent;
-    if (isSent) priceBox.hidden = true;
+    if (!isSent) return;
+    priceBox.hidden = true;
+    out('hint').hidden = true;
+    onSelection({ arrival: null, departure: null, total: null });
   }
 
   planner.querySelector('[data-again]').addEventListener('click', () => {

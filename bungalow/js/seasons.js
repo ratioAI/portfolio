@@ -1,12 +1,13 @@
 // Titelbild nach Jahreszeit, dazu die Fotos für die Monatsblätter im Kalender.
+import { onSwipe, tick } from './touch.js';
 import { prefersReducedMotion } from './util.js';
 
-const SEASONS = {
-  spring: { photo: 'rapsfeld', caption: 'Rapsblüte bei Schmannewitz', focus: '60% 62%', alt: 'Blühendes Rapsfeld unter blauem Himmel, dahinter Wald' },
-  summer: { photo: 'waldteich', caption: 'Teich im Wald in der Nähe', focus: '60% 70%', alt: 'Teich im Wald mit kleiner Sandbucht' },
-  autumn: { photo: 'waldrand-frost', caption: 'Erster Raureif am Waldrand', focus: '60% 62%', alt: 'Wiese mit Raureif, dahinter Bäume in der Morgensonne' },
-  winter: { photo: 'garten-schnee', caption: 'Blick in den verschneiten Garten', focus: '62% 62%', alt: 'Verschneiter Garten mit Hecken und Bäumen, vom Vordach aus gesehen', tall: 'winterabend' },
-};
+const SEASONS = [
+  { name: 'spring', photo: 'rapsfeld', focus: '60% 62%', alt: 'Blühendes Rapsfeld unter blauem Himmel' },
+  { name: 'summer', photo: 'waldteich', focus: '60% 70%', alt: 'Teich im Wald mit kleiner Sandbucht' },
+  { name: 'autumn', photo: 'waldrand-frost', focus: '60% 62%', alt: 'Wiese mit Raureif in der Morgensonne' },
+  { name: 'winter', photo: 'garten-schnee', focus: '62% 62%', alt: 'Verschneiter Garten am Bungalow', tall: 'winterabend' },
+];
 
 const MONTH_PHOTOS = [
   ['winterabend', '50% 82%'], ['garten-schnee', '60% 55%'], ['waldrand-frost', '80% 60%'], ['rapsfeld', '20% 70%'],
@@ -19,46 +20,138 @@ export function photoForMonth(month) {
   return { name, focus };
 }
 
-function currentSeason() {
+function currentSeasonIndex() {
   const month = new Date().getMonth() + 1;
-  if (month <= 2 || month === 12) return 'winter';
-  if (month <= 5) return 'spring';
-  return month <= 8 ? 'summer' : 'autumn';
+  return month === 12 ? 3 : [3, 0, 1, 2][Math.floor(month / 3)];
+}
+
+function createPicture({ photo, tall, focus, alt }) {
+  const picture = document.createElement('picture');
+  picture.style.setProperty('--focus', focus);
+  picture.innerHTML = `
+    ${tall ? `<source media="(max-aspect-ratio: 1/1) and (max-width: 700px)" srcset="img/${tall}-1600.webp">` : ''}
+    <img src="img/${photo}-1600.webp" alt="${alt}" draggable="false">`;
+  return picture;
 }
 
 export function initSeasons() {
   const view = document.querySelector('[data-hero-view]');
-  const caption = view.querySelector('[data-hero-caption]');
-  const buttons = [...view.querySelectorAll('[data-season]')];
-  const air = createAir(view.querySelector('[data-hero-air]'));
-  let active = null;
+  const canvas = view.querySelector('[data-hero-air]');
+  const tabs = view.querySelector('[data-seasons]');
+  const buttons = [...tabs.querySelectorAll('[data-season]')];
+  const air = createAir(canvas, document.querySelector('[data-hero-range]'));
+  let current = currentSeasonIndex();
+  let change = null;
 
-  function show(name) {
-    if (name === active) return;
-    const season = SEASONS[name];
-    const previous = view.querySelectorAll('picture');
-    const picture = document.createElement('picture');
-    picture.style.setProperty('--focus', season.focus);
-    picture.innerHTML = `
-      ${season.tall ? `<source media="(max-width: 600px)" srcset="img/${season.tall}-1600.webp">` : ''}
-      <img src="img/${season.photo}-1600.webp" alt="${season.alt}" fetchpriority="high">`;
-    if (active) picture.classList.add('is-new');
-    active = name;
-
-    const image = picture.querySelector('img');
-    const reveal = () => {
-      view.insertBefore(picture, view.querySelector('canvas'));
-      setTimeout(() => previous.forEach((old) => old.remove()), 1200);
-    };
-    image.decode().then(reveal, reveal);
-
-    caption.textContent = season.caption;
-    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.season === name)));
-    air.setSeason(name);
+  /** Legt das neue Foto über das alte. Es wird von rechts (1) oder links (-1) aufgedeckt. */
+  function beginChange(index, direction) {
+    change?.incoming.remove();
+    const outgoing = view.querySelector('picture');
+    const incoming = createPicture(SEASONS[index]);
+    change = { index, direction, incoming, outgoing, progress: 0 };
+    reveal(0);
+    view.insertBefore(incoming, canvas);
   }
 
-  buttons.forEach((button) => button.addEventListener('click', () => show(button.dataset.season)));
-  show(currentSeason());
+  function reveal(progress) {
+    const { incoming, outgoing, direction, index } = change;
+    const hidden = (1 - progress) * 100;
+    change.progress = progress;
+    incoming.style.clipPath = direction > 0 ? `inset(0 0 0 ${hidden}%)` : `inset(0 ${hidden}% 0 0)`;
+    incoming.style.transform = `translateX(${direction * (1 - progress) * 14}%)`;
+    outgoing.style.transform = `translateX(${-direction * progress * 14}%)`;
+    tabs.style.setProperty('--at', current + (index - current) * progress);
+  }
+
+  function animateTo(target, onDone) {
+    const own = change;
+    const from = own.progress;
+    const duration = prefersReducedMotion() ? 0 : 250 + 450 * Math.abs(target - from);
+    const startedAt = performance.now();
+    const step = (now) => {
+      if (change !== own) return;
+      const time = duration ? Math.min(Math.max((now - startedAt) / duration, 0), 1) : 1;
+      reveal(from + (target - from) * (1 - (1 - time) ** 4));
+      if (time < 1) requestAnimationFrame(step);
+      else onDone();
+    };
+    requestAnimationFrame(step);
+  }
+
+  function completeChange() {
+    air.setSeason(SEASONS[change.index].name);
+    markTab(change.index);
+    animateTo(1, () => {
+      change.outgoing.remove();
+      change.incoming.removeAttribute('style');
+      change.incoming.style.setProperty('--focus', SEASONS[change.index].focus);
+      current = change.index;
+      change = null;
+    });
+  }
+
+  function cancelChange() {
+    animateTo(0, () => {
+      change.incoming.remove();
+      change.outgoing.style.transform = '';
+      change = null;
+    });
+  }
+
+  function markTab(index) {
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+  }
+
+  buttons.forEach((button, index) =>
+    button.addEventListener('click', async () => {
+      if (index === current || change) return;
+      const direction = index > current ? 1 : -1;
+      beginChange(index, direction);
+      await change.incoming.querySelector('img').decode().catch(() => {});
+      completeChange();
+    }),
+  );
+
+  onSwipe(view, {
+    ignore: '[data-seasons]',
+    onStart(direction) {
+      if (change) return false;
+      beginChange((current + direction + SEASONS.length) % SEASONS.length, direction);
+      return true;
+    },
+    onMove: reveal,
+    onEnd(isDone) {
+      if (!isDone) return cancelChange();
+      tick();
+      completeChange();
+    },
+  });
+
+  view.insertBefore(createPicture(SEASONS[current]), canvas);
+  tabs.style.setProperty('--at', current);
+  markTab(current);
+  air.setSeason(SEASONS[current].name);
+  followTilt(view, air);
+  addEventListener('load', preloadPhotos, { once: true });
+}
+
+/** Lädt die übrigen Titelbilder vor, damit beim Wischen sofort ein Foto da ist. */
+function preloadPhotos() {
+  if (navigator.connection?.saveData) return;
+  const load = () => SEASONS.forEach(({ photo }) => (new Image().src = `img/${photo}-1600.webp`));
+  window.requestIdleCallback ? requestIdleCallback(load) : setTimeout(load, 1500);
+}
+
+/** Beim Neigen des Handys verschiebt sich das Bild leicht, und der Schnee treibt mit. */
+function followTilt(view, air) {
+  const needsPermission = typeof window.DeviceOrientationEvent?.requestPermission === 'function';
+  if (!window.DeviceOrientationEvent || needsPermission || prefersReducedMotion()) return;
+  addEventListener('deviceorientation', ({ gamma }) => {
+    if (gamma === null) return;
+    const tilt = Math.min(Math.max(gamma / 25, -1), 1);
+    view.style.setProperty('--tilt', tilt.toFixed(2));
+    air.setWind(tilt * 70);
+  });
 }
 
 // Was in der Luft liegt: Pollen, Pappelflaum, Blätter oder Schnee.
@@ -69,8 +162,8 @@ const AIR = {
   winter: { count: 110, color: '#ffffff', size: [1, 3.4], fall: [22, 62], drift: 12 },
 };
 
-function createAir(canvas) {
-  if (prefersReducedMotion()) return { setSeason() {} };
+function createAir(canvas, visibleRange) {
+  if (prefersReducedMotion()) return { setSeason() {}, setWind() {} };
   const context = canvas.getContext('2d');
   const between = ([low, high]) => low + Math.random() * (high - low);
   let style = null;
@@ -79,6 +172,7 @@ function createAir(canvas) {
   let height = 0;
   let last = 0;
   let visible = true;
+  let wind = 6;
 
   new ResizeObserver(() => {
     const scale = Math.min(devicePixelRatio || 1, 2);
@@ -93,7 +187,7 @@ function createAir(canvas) {
     const wasVisible = visible;
     visible = entry.isIntersecting;
     if (visible && !wasVisible) requestAnimationFrame(start);
-  }).observe(canvas);
+  }).observe(visibleRange);
 
   function start(now) {
     last = now;
@@ -109,10 +203,11 @@ function createAir(canvas) {
     for (const p of particles) {
       p.phase += seconds;
       p.y += (p.fall / height) * seconds;
-      p.x += ((Math.sin(p.phase * p.sway) * style.drift + 6) / width) * seconds;
+      p.x += ((Math.sin(p.phase * p.sway) * style.drift + wind) / width) * seconds;
       if (p.y > 1.03) p.y = -0.03;
       if (p.y < -0.03) p.y = 1.03;
       if (p.x > 1.02) p.x = -0.02;
+      if (p.x < -0.02) p.x = 1.02;
       context.globalAlpha = p.alpha;
       context.beginPath();
       if (style.leaf) context.ellipse(p.x * width, p.y * height, p.size, p.size * Math.abs(Math.sin(p.phase * 1.4)) * 0.6 + 0.6, p.phase, 0, 7);
@@ -123,6 +218,9 @@ function createAir(canvas) {
   }
 
   return {
+    setWind(speed) {
+      wind = 6 + speed;
+    },
     setSeason(name) {
       const isFirst = style === null;
       style = AIR[name];

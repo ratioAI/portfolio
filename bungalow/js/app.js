@@ -1,5 +1,7 @@
 import { api } from './api.js';
 import { initBooking } from './booking.js';
+import { initDock } from './dock.js';
+import { initGallery } from './gallery.js';
 import { initLightbox } from './lightbox.js';
 import { initSeasons } from './seasons.js';
 import { escapeHtml, formatMoney, nightsText } from './util.js';
@@ -7,6 +9,8 @@ import { escapeHtml, formatMoney, nightsText } from './util.js';
 const slug = document.querySelector('main').dataset.bungalow;
 
 initSeasons();
+initGallery();
+const dock = initDock();
 initLightbox();
 loadContent();
 
@@ -15,7 +19,7 @@ async function loadContent() {
     const [site, bungalow] = await Promise.all([api.site(), api.bungalow(slug)]);
     showContact(site);
     showFacts(bungalow);
-    await initBooking({ slug, bungalow });
+    await initBooking({ slug, bungalow, onSelection: dock.showSelection });
   } catch (error) {
     console.error(error);
     document.querySelector('[data-cal-status]').textContent = 'Der Kalender ist gerade nicht erreichbar. Bitte laden Sie die Seite neu.';
@@ -48,7 +52,7 @@ function showContact(site) {
   document.querySelector('[data-address]').textContent = address;
   document.querySelector('[data-map-link]').href = `https://www.openstreetmap.org/search?query=${encodeURIComponent(address)}`;
 
-  const lines = [site.hostNames, address].filter(Boolean).map(escapeHtml);
+  const lines = [site.hostNames].filter(Boolean).map(escapeHtml);
   if (site.phone) lines.push(`<a href="tel:${escapeHtml(site.phone.replace(/[^\d+]/g, ''))}">${escapeHtml(site.phone)}</a>`);
   if (site.email) lines.push(`<a href="mailto:${escapeHtml(site.email)}">${escapeHtml(site.email)}</a>`);
   document.querySelector('[data-contact]').innerHTML = lines.join('<br>');

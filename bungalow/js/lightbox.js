@@ -1,62 +1,94 @@
-// Fotos in groß ansehen. Das Bild wächst aus der Seite heraus, wenn der Browser View Transitions kann.
+// Fotos in groß: seitlich blättern, nach unten ziehen zum Schließen.
 import { prefersReducedMotion } from './util.js';
+
+const CLOSE_DISTANCE = 110;
 
 export function initLightbox() {
   const dialog = document.querySelector('[data-lightbox]');
-  const image = dialog.querySelector('img');
-  const text = dialog.querySelector('p');
+  const track = dialog.querySelector('[data-track]');
+  const count = dialog.querySelector('[data-count]');
   const triggers = [...document.querySelectorAll('[data-photo]')];
-  let index = 0;
 
-  function load(next) {
-    index = (next + triggers.length) % triggers.length;
-    const source = triggers[index].querySelector('img');
-    image.src = `img/${triggers[index].dataset.photo}-1600.webp`;
-    image.alt = source.alt;
-    text.textContent = source.alt;
-    return image.decode().catch(() => {});
+  const photos = triggers.map((trigger) => {
+    const image = new Image();
+    image.loading = 'lazy';
+    image.src = `img/${trigger.dataset.photo}-1600.webp`;
+    image.alt = trigger.querySelector('img').alt;
+    image.draggable = false;
+    return image;
+  });
+  track.append(...photos);
+
+  const currentIndex = () => Math.round(track.scrollLeft / track.clientWidth);
+  const showCount = () => (count.textContent = `${currentIndex() + 1} von ${photos.length}`);
+
+  function show(index, behavior = 'smooth') {
+    track.scrollTo({ left: index * track.clientWidth, behavior });
   }
 
-  function transition(from, to, change) {
+  /** Lässt das Foto zwischen Seite und Großansicht wachsen, wenn der Browser View Transitions kann. */
+  function morph(from, to, change) {
     if (!document.startViewTransition || prefersReducedMotion()) return change();
     from.style.viewTransitionName = 'photo';
-    const running = document.startViewTransition(() => {
+    const transition = document.startViewTransition(() => {
       from.style.viewTransitionName = '';
       change();
       to.style.viewTransitionName = 'photo';
     });
-    running.finished.finally(() => (to.style.viewTransitionName = ''));
+    transition.finished.finally(() => (to.style.viewTransitionName = ''));
   }
 
-  async function open(position) {
-    await load(position);
-    transition(triggers[position].querySelector('img'), image, () => dialog.showModal());
+  async function open(index) {
+    photos[index].loading = 'eager';
+    await photos[index].decode().catch(() => {});
+    morph(triggers[index].querySelector('img'), photos[index], () => {
+      dialog.showModal();
+      show(index, 'instant');
+      showCount();
+    });
   }
 
   function close() {
-    transition(image, triggers[index].querySelector('img'), () => dialog.close());
+    const index = currentIndex();
+    const trigger = triggers[index];
+    if (trigger.parentElement.matches('[data-gallery]')) trigger.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' });
+    morph(photos[index], trigger.querySelector('img'), () => {
+      dialog.close();
+      followFinger(0);
+    });
   }
 
-  triggers.forEach((trigger, position) => trigger.addEventListener('click', () => open(position)));
-  dialog.querySelector('[data-prev]').addEventListener('click', () => load(index - 1));
-  dialog.querySelector('[data-next]').addEventListener('click', () => load(index + 1));
+  function followFinger(distance) {
+    track.style.transform = distance ? `translateY(${distance}px) scale(${1 - distance / 2500})` : '';
+    dialog.style.setProperty('--shade', distance ? Math.max(1 - distance / 450, 0.3) : 1);
+  }
+
+  triggers.forEach((trigger, index) => trigger.addEventListener('click', () => open(index)));
+  track.addEventListener('scroll', showCount, { passive: true });
   dialog.querySelector('[data-close]').addEventListener('click', close);
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
     close();
   });
   dialog.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowLeft') load(index - 1);
-    if (event.key === 'ArrowRight') load(index + 1);
+    if (event.key === 'ArrowLeft') show(currentIndex() - 1);
+    if (event.key === 'ArrowRight') show(currentIndex() + 1);
   });
 
-  let touchStart = null;
-  image.addEventListener('pointerdown', (event) => (touchStart = event.clientX));
-  image.addEventListener('pointerup', (event) => {
-    const distance = event.clientX - (touchStart ?? event.clientX);
-    if (Math.abs(distance) > 50) load(index + (distance < 0 ? 1 : -1));
-    touchStart = null;
+  let startY = null;
+  track.addEventListener('pointerdown', (event) => (startY = event.isPrimary && event.pointerType !== 'mouse' ? event.clientY : null));
+  track.addEventListener('pointermove', (event) => {
+    if (startY !== null && event.isPrimary) followFinger(Math.max(event.clientY - startY, 0));
   });
-  image.draggable = false;
-  image.style.touchAction = 'pan-y pinch-zoom';
+  track.addEventListener('pointerup', (event) => {
+    if (startY === null) return;
+    const isClosing = event.clientY - startY > CLOSE_DISTANCE;
+    startY = null;
+    if (isClosing) close();
+    else followFinger(0);
+  });
+  track.addEventListener('pointercancel', () => {
+    startY = null;
+    followFinger(0);
+  });
 }

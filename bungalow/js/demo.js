@@ -57,7 +57,7 @@
   function showHostMail(values, range, reference) {
     const nights = nightsBetween(values.arrival, values.departure);
     fill({
-      hint: 'Vorschau: Diese Mail bekommen die Vermieter. Probieren Sie die Buttons aus.',
+      hint: 'Entwurf: Mail an die Vermieter',
       head: `An: Vermieter. Betreff: Neue Anfrage ${reference}`,
       title: `${values.name} möchte ${nights} Nächte bleiben`,
       lines: [
@@ -78,7 +78,7 @@
     else ranges.splice(ranges.indexOf(range), 1);
     document.dispatchEvent(new Event('availability-changed'));
     fill({
-      hint: `Vorschau: Diese Mail bekommt der Gast automatisch. Im Kalender ist der Zeitraum jetzt ${isConfirmed ? 'belegt' : 'wieder frei'}.`,
+      hint: 'Entwurf: Mail an den Gast',
       head: `An: ${values.email}. Betreff: ${isConfirmed ? 'Zusage' : 'Absage'} zu Ihrer Anfrage ${reference}`,
       title: isConfirmed ? 'Ihr Aufenthalt ist bestätigt' : 'Leider klappt es diesmal nicht',
       lines: [
@@ -93,6 +93,6 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    document.querySelector('.planner__fine')?.replaceChildren('Entwurf: Die Belegung ist erfunden, und es wird keine Anfrage verschickt.');
+    document.querySelector('.planner__fine')?.replaceChildren('Entwurf, es wird nichts verschickt');
   });
 })();

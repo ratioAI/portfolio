@@ -1,5 +1,8 @@
 import { photoForMonth } from './seasons.js';
+import { onSwipe, tick } from './touch.js';
 import { MONTHS, WEEKDAYS, WEEKDAYS_SHORT, addDays, addMonths, diffDays, monthKey, nightsText, parseIso, prefersReducedMotion } from './util.js';
+
+const TURN_DURATION = 560;
 
 /**
  * Belegungskalender mit Zeitraumauswahl.
@@ -28,11 +31,11 @@ export class Calendar {
     this.nextBtn.addEventListener('click', () => this.shift(1));
     this.monthsEl.addEventListener('click', (e) => {
       const btn = e.target.closest('.day[data-iso]');
-      if (btn) this.pick(btn.dataset.iso);
+      if (btn && !this.ignoreNextClick) this.pick(btn.dataset.iso);
     });
     this.monthsEl.addEventListener('pointerover', (e) => {
       const btn = e.target.closest('.day[data-iso]');
-      if (btn && btn.dataset.iso !== this.hover) {
+      if (btn && e.pointerType === 'mouse' && btn.dataset.iso !== this.hover) {
         this.hover = btn.dataset.iso;
         this.paint();
       }
@@ -41,6 +44,7 @@ export class Calendar {
       this.hover = null;
       this.paint();
     });
+    this.enableSwipe();
     this.monthsEl.addEventListener('keydown', (e) => this.keydown(e));
 
     const mq = window.matchMedia('(min-width: 760px)');
@@ -154,6 +158,7 @@ export class Calendar {
       this.message = 'Dieser Tag lässt sich nicht wählen.';
     }
 
+    if (!this.message) tick();
     this.focusIso = iso;
     this.paint();
     this.emit();
@@ -194,46 +199,106 @@ export class Calendar {
   }
 
   shift(dir) {
-    const before = this.start;
+    const turn = this.beginTurn(dir);
+    if (!turn) return;
+    if (prefersReducedMotion()) this.finishTurn();
+    else turn.play();
+  }
+
+  render() {
+    if (!this.loaded) return;
+    this.turn = null;
+    this.root.style.setProperty('--months', this.visible);
+    this.monthsEl.replaceChildren(...this.renderSheets());
+    this.updateNavigation();
+    this.paint();
+  }
+
+  renderSheets() {
+    return Array.from({ length: this.visible }, (_, i) => this.renderMonth(addMonths(this.start, i)));
+  }
+
+  updateNavigation() {
+    this.prevBtn.disabled = this.start <= monthKey(this.today ?? this.firstArrival);
+    this.nextBtn.disabled = addMonths(this.start, this.visible) > monthKey(this.lastDeparture);
+  }
+
+  // ---------------------------------------------------------------- Umblättern
+
+  /**
+   * Legt alte und neue Monatsblätter übereinander und bereitet das Umblättern wie bei einem Wandkalender vor.
+   * Die Animation steht zunächst still, damit eine Wischgeste sie führen kann.
+   */
+  beginTurn(dir) {
+    if (this.turn) this.finishTurn();
+    const previousStart = this.start;
     this.start = addMonths(this.start, dir * this.visible);
     this.clampStart();
-    if (this.start === before) return;
-    this.render(dir);
-  }
+    if (this.start === previousStart) return null;
 
-  render(direction = 0) {
-    if (!this.loaded) return;
-    this.root.style.setProperty('--months', this.visible);
-    const oldSheets = [...this.monthsEl.querySelectorAll('.month:not(.is-leaving)')];
-    const newSheets = Array.from({ length: this.visible }, (_, i) => this.renderMonth(addMonths(this.start, i)));
-    const positions = oldSheets.map((sheet) => [sheet.offsetLeft, sheet.offsetTop, sheet.offsetWidth, sheet.offsetHeight]);
+    const oldSheets = [...this.monthsEl.querySelectorAll('.month')];
+    const places = oldSheets.map((sheet) => [sheet.offsetLeft, sheet.offsetTop, sheet.offsetWidth, sheet.offsetHeight]);
+    const newSheets = this.renderSheets();
     this.monthsEl.replaceChildren(...newSheets);
-
-    const first = monthKey(this.today ?? this.firstArrival);
-    this.prevBtn.disabled = this.start <= first;
-    this.nextBtn.disabled = addMonths(this.start, this.visible) > monthKey(this.lastDeparture);
-    this.paint();
-
-    if (direction && !prefersReducedMotion()) this.turnPages(direction, oldSheets, newSheets, positions);
-  }
-
-  /** Blättert die Monatsblätter wie bei einem Wandkalender um. */
-  turnPages(direction, oldSheets, newSheets, positions) {
-    const flat = { transform: 'rotateX(0deg)' };
-    const lifted = { transform: 'rotateX(95deg)' };
-    const timing = { duration: 620, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'both' };
-
-    if (direction < 0) {
-      newSheets.forEach((sheet, i) => sheet.animate([lifted, flat], { ...timing, delay: i * 90 }));
-      return;
-    }
     oldSheets.forEach((sheet, i) => {
-      const [left, top, width, height] = positions[i];
+      const [left, top, width, height] = places[i];
       sheet.classList.add('is-leaving');
       sheet.inert = true;
-      Object.assign(sheet.style, { position: 'absolute', zIndex: 2, left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
+      Object.assign(sheet.style, { position: 'absolute', zIndex: dir > 0 ? 3 : 1, left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
       this.monthsEl.append(sheet);
-      sheet.animate([flat, lifted], { ...timing, delay: i * 90 }).finished.then(() => sheet.remove(), () => sheet.remove());
+    });
+    if (dir < 0) newSheets.forEach((sheet) => (sheet.style.zIndex = 2));
+    this.updateNavigation();
+    this.paint();
+
+    const flat = { transform: 'rotateX(0deg)', filter: 'brightness(1)' };
+    const lifted = { transform: 'rotateX(96deg)', filter: 'brightness(0.6)' };
+    const animations = (dir > 0 ? oldSheets : newSheets).map((sheet) => {
+      const animation = sheet.animate(dir > 0 ? [flat, lifted] : [lifted, flat], { duration: TURN_DURATION, easing: 'ease-in-out', fill: 'both' });
+      animation.pause();
+      return animation;
+    });
+
+    const turn = {
+      moveTo: (progress) => animations.forEach((animation) => (animation.currentTime = progress * TURN_DURATION)),
+      play: () => {
+        animations.forEach((animation) => animation.play());
+        animations[0].finished.then(() => this.turn === turn && this.finishTurn(), () => {});
+      },
+      undo: () => {
+        animations.forEach((animation) => animation.reverse());
+        animations[0].finished.then(() => {
+          if (this.turn !== turn) return;
+          this.start = previousStart;
+          this.render();
+        }, () => {});
+      },
+      end: () => animations.forEach((animation) => animation.cancel()),
+    };
+    this.turn = turn;
+    return turn;
+  }
+
+  finishTurn() {
+    this.turn.end();
+    this.turn = null;
+    this.monthsEl.querySelectorAll('.is-leaving').forEach((sheet) => sheet.remove());
+    this.monthsEl.querySelectorAll('.month').forEach((sheet) => (sheet.style.zIndex = ''));
+  }
+
+  enableSwipe() {
+    onSwipe(this.monthsEl, {
+      onStart: (dir) => {
+        this.ignoreNextClick = true;
+        setTimeout(() => (this.ignoreNextClick = false), 600);
+        return this.loaded && !prefersReducedMotion() && this.beginTurn(dir) !== null;
+      },
+      onMove: (progress) => this.turn?.moveTo(progress),
+      onEnd: (isDone) => {
+        if (!isDone) return this.turn?.undo();
+        tick();
+        this.turn?.play();
+      },
     });
   }
 
@@ -321,6 +386,7 @@ export class Calendar {
       if (this.arrival && rangeEnd && iso >= this.arrival && iso <= rangeEnd) cls.push(this.departure ? 'in-range' : 'in-preview');
       if (tooShort) cls.push('too-short');
       btn.className = cls.join(' ');
+      if (this.departure && iso >= this.arrival) btn.style.setProperty('--n', diffDays(this.arrival, iso));
 
       const disabled = past || !selectable;
       btn.setAttribute('aria-disabled', disabled ? 'true' : 'false');
@@ -373,7 +439,7 @@ export class Calendar {
     if (key < this.start || key >= addMonths(this.start, this.visible)) {
       this.start = key;
       this.clampStart();
-      this.render(1);
+      this.render();
     }
   }
 }

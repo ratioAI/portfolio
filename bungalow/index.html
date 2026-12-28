@@ -17,22 +17,22 @@
 <body>
   <a class="skip" href="#bungalow">Zum Inhalt springen</a>
 
-  <section class="hero" id="start" data-hero>
+  <i class="hero-range" data-hero-range aria-hidden="true"></i>
+  <section class="hero" id="start">
     <header class="nav">
-      <a class="nav__name" href="#start">Ferienbungalows Schmannewitz</a>
+      <a class="nav__home" href="#top" aria-label="Ferienbungalows Schmannewitz, zum Anfang"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16 16 5l13 11v12H3z"/><path class="nav__door" d="M12.5 28v-8h7v8z"/></svg></a>
       <nav aria-label="Hauptnavigation">
         <a href="#bungalow">Bungalow</a>
-        <a href="#belegung">Kalender</a>
+        <a href="#belegung">Termine</a>
         <a href="#umgebung">Umgebung</a>
         <a href="#anfahrt">Anfahrt</a>
       </nav>
-      <a class="btn btn--small" href="#belegung">Anfragen</a>
     </header>
 
     <div class="hero__view" data-hero-view>
       <canvas class="hero__air" data-hero-air aria-hidden="true"></canvas>
-      <p class="hero__caption" data-hero-caption aria-live="polite"></p>
-      <div class="seasons" role="group" aria-label="Schmannewitz im Jahreslauf">
+      <div class="seasons" role="group" aria-label="Schmannewitz im Jahreslauf" data-seasons>
+        <i class="seasons__mark" aria-hidden="true"></i>
         <button type="button" data-season="spring">Frühling</button>
         <button type="button" data-season="summer">Sommer</button>
         <button type="button" data-season="autumn">Herbst</button>
@@ -42,74 +42,35 @@
 
     <div class="hero__text">
       <h1>Ferienbungalow in Schmannewitz</h1>
-      <p>Zwei Schlafzimmer, ein Wohnzimmer und ein Garten in der Dahlener Heide, zwischen Leipzig und Dresden.</p>
-      <a class="btn" href="#belegung">Freie Termine ansehen</a>
+      <a class="btn" href="#belegung">Freie Termine</a>
     </div>
   </section>
 
   <main data-bungalow="bungalow-1">
 
     <section class="rooms" id="bungalow">
-      <div class="wrap">
-        <h2>Der Bungalow von innen</h2>
-
-        <figure class="room room--wide">
-          <button type="button" class="pic" data-photo="wohnzimmer" aria-label="Foto vom Wohnzimmer vergrößern">
-            <img src="img/wohnzimmer-1600.webp" srcset="img/wohnzimmer-800.webp 800w, img/wohnzimmer-1600.webp 1600w" sizes="(min-width: 900px) 66vw, 100vw" width="1600" height="900" alt="Wohnzimmer mit dunkelblauer Eckcouch aus Leder, Sessel, Couchtisch und Fernseher">
-          </button>
-          <figcaption>
-            <h3>Wohnzimmer</h3>
-            <p>Auf der Eckcouch sitzt die ganze Familie. Dazu gibt es einen Sessel, einen Hocker für die Füße und einen Fernseher an der Wand.</p>
-          </figcaption>
-        </figure>
-
-        <div class="room-pair">
-          <figure class="room">
-            <button type="button" class="pic" data-photo="schlafzimmer-1" aria-label="Foto vom ersten Schlafzimmer vergrößern">
-              <img loading="lazy" src="img/schlafzimmer-1-1600.webp" srcset="img/schlafzimmer-1-800.webp 800w, img/schlafzimmer-1-1600.webp 1600w" sizes="(min-width: 900px) 50vw, 100vw" width="1600" height="900" alt="Schlafzimmer mit Doppelbett vor einer hellgrünen Wand und großem Kleiderschrank">
-            </button>
-            <figcaption>
-              <h3>Schlafzimmer mit grüner Wand</h3>
-              <p>Doppelbett, großer Kleiderschrank, Nachttische und eine Leselampe auf jeder Seite.</p>
-            </figcaption>
-          </figure>
-          <figure class="room">
-            <button type="button" class="pic" data-photo="schlafzimmer-2" aria-label="Foto vom zweiten Schlafzimmer vergrößern">
-              <img loading="lazy" src="img/schlafzimmer-2-1600.webp" srcset="img/schlafzimmer-2-800.webp 800w, img/schlafzimmer-2-1600.webp 1600w" sizes="(min-width: 900px) 50vw, 100vw" width="1600" height="900" alt="Zweites Schlafzimmer mit breitem Metallbett vor einer braunen Wand und Kronleuchter">
-            </button>
-            <figcaption>
-              <h3>Schlafzimmer mit Metallbett</h3>
-              <p>Ein breites Bett mit Metallrahmen, Nachttische mit Glasplatte, Leselampen und Steckdosen am Bett.</p>
-            </figcaption>
-          </figure>
+      <div class="wrap rooms__head">
+        <h2>Drinnen</h2>
+        <div class="rooms__nav">
+          <button type="button" class="square" data-gallery-prev aria-label="Vorheriges Foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="square" data-gallery-next aria-label="Nächstes Foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
-
-        <figure class="room room--wide room--right">
-          <button type="button" class="pic" data-photo="sitzecke" aria-label="Foto von der Sitzecke vergrößern">
-            <img loading="lazy" src="img/sitzecke-1600.webp" srcset="img/sitzecke-800.webp 800w, img/sitzecke-1600.webp 1600w" sizes="(min-width: 900px) 60vw, 100vw" width="1600" height="900" alt="Runder Glastisch mit zwei hellen Stühlen am Fenster, daneben ein Fernseher">
-          </button>
-          <figcaption>
-            <h3>Sitzecke am Fenster</h3>
-            <p>Ein runder Tisch für zwei, zum Frühstücken oder Kartenspielen. Hier hängt ein zweiter Fernseher.</p>
-          </figcaption>
-        </figure>
-
-        <div class="facts">
-          <h3>Auf einen Blick</h3>
-          <div>
-            <dl data-facts></dl>
-            <p class="facts__note" data-sample hidden>Personenzahl, Preise und Zeiten sind in dieser Vorschau Beispielwerte.</p>
-          </div>
-        </div>
+      </div>
+      <div class="gallery" data-gallery>
+        <button type="button" class="slide" data-photo="wohnzimmer" aria-label="Wohnzimmer vergrößern"><img src="img/wohnzimmer-1600.webp" width="1600" height="900" alt="Wohnzimmer mit dunkelblauer Eckcouch aus Leder, Sessel und Fernseher" draggable="false"></button>
+        <button type="button" class="slide" data-photo="schlafzimmer-1" aria-label="Schlafzimmer vergrößern"><img loading="lazy" src="img/schlafzimmer-1-1600.webp" width="1600" height="900" alt="Schlafzimmer mit Doppelbett und großem Kleiderschrank" draggable="false"></button>
+        <button type="button" class="slide" data-photo="schlafzimmer-2" aria-label="Zweites Schlafzimmer vergrößern"><img loading="lazy" src="img/schlafzimmer-2-1600.webp" width="1600" height="900" alt="Zweites Schlafzimmer mit breitem Metallbett" draggable="false"></button>
+        <button type="button" class="slide" data-photo="sitzecke" aria-label="Sitzecke vergrößern"><img loading="lazy" src="img/sitzecke-1600.webp" width="1600" height="900" alt="Runder Tisch mit zwei Stühlen am Fenster" draggable="false"></button>
+      </div>
+      <div class="wrap"><div class="gallery__bar" aria-hidden="true"><i data-gallery-bar></i></div>
+        <dl class="facts" data-facts></dl>
+        <p class="facts__note" data-sample hidden>Beispielwerte</p>
       </div>
     </section>
 
     <section class="booking" id="belegung">
       <div class="wrap">
-        <div class="booking__head">
-          <h2>Wann möchten Sie kommen?</h2>
-          <p>Tippen Sie auf den Anreisetag, dann auf den Abreisetag. Ihre Anfrage geht per Mail an uns, und Sie bekommen per Mail eine Zusage oder Absage.</p>
-        </div>
+        <h2>Wann möchten Sie kommen?</h2>
 
         <div class="booking__grid">
           <div class="calendar" data-calendar>
@@ -132,8 +93,8 @@
               <button type="button" data-pick="arrival"><span data-out="arrivalLabel">Anreise</span><strong data-out="arrival">Tag wählen</strong></button>
               <button type="button" data-pick="departure"><span data-out="departureLabel">Abreise</span><strong data-out="departure">Tag wählen</strong></button>
             </div>
-            <p class="planner__hint" data-out="hint" aria-live="polite"></p>
 
+            <p class="planner__hint" data-out="hint" hidden>Den Preis nennen wir Ihnen in unserer Antwort.</p>
             <div class="price" data-price hidden>
               <p><span data-out="nightsLine"></span><span data-out="nightsTotal"></span></p>
               <p data-cleaning-row><span>Endreinigung</span><span data-out="cleaning"></span></p>
@@ -160,16 +121,17 @@
               <div class="field"><label for="f-phone">Telefon (freiwillig)</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
               <div class="field"><label for="f-message">Nachricht (freiwillig)</label><textarea id="f-message" name="message" rows="3" maxlength="2000"></textarea></div>
               <div class="trap" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
-              <label class="check"><input id="f-privacy" type="checkbox" name="privacy" required><span>Ich habe die <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen. Meine Angaben werden nur für diese Anfrage verwendet.</span></label>
+              <label class="check"><input id="f-privacy" type="checkbox" name="privacy" required><span><a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen</span></label>
 
               <p class="error" data-error role="alert" hidden></p>
               <button class="btn btn--block" type="submit" data-submit>Anfrage senden</button>
-              <p class="planner__fine">Die Anfrage kostet nichts und verpflichtet Sie zu nichts.</p>
+              <p class="planner__fine">Unverbindlich</p>
             </form>
 
             <div class="sent" data-sent hidden tabindex="-1">
+              <svg class="sent__check" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M8 25l11 11 21-24"/></svg>
               <h3>Anfrage gesendet</h3>
-              <p>Ihre Anfrage hat die Nummer <strong data-out="reference"></strong>. Eine Eingangsbestätigung ist per Mail unterwegs. Der Zeitraum ist im Kalender für Sie vorgemerkt.</p>
+              <p>Nummer <strong data-out="reference"></strong>. Die Bestätigung kommt per Mail.</p>
               <button type="button" class="btn btn--line" data-again>Weiteren Zeitraum anfragen</button>
             </div>
           </div>
@@ -182,18 +144,14 @@
         <img loading="lazy" src="img/waldteich-1600.webp" srcset="img/waldteich-800.webp 800w, img/waldteich-1600.webp 1600w" sizes="100vw" width="1600" height="900" alt="Teich im Wald mit kleiner Sandbucht, umgeben von Birken und Eichen">
       </div>
       <div class="wrap area__grid">
-        <div class="area__intro">
-          <h2>Rund um Schmannewitz</h2>
-          <p>Schmannewitz ist ein staatlich anerkannter Erholungsort. Die Dahlener Heide ist rund 150 km² groß, steht unter Landschaftsschutz und liegt zwischen Elbe und Mulde.</p>
-          <p>Wander-, Rad- und Reitwege sind ausgeschildert, die Touristinformation ist im Ort.</p>
-        </div>
+        <h2>Draußen</h2>
         <ul class="places">
-          <li><h3>Waldbad Schmannewitz</h3><span>im Ort</span><p>Freibad im Wald mit Liegewiese, Riesenrutsche, Sprungturm und Bootsverleih.</p></li>
-          <li><h3>Bauernmuseum</h3><span>im Ort</span><p>Zeigt, wie auf den Höfen in der Heide früher gelebt und gearbeitet wurde.</p></li>
-          <li><h3>Bockwindmühle</h3><span>im Ort</span><p>Gebaut 1879. Neben der Mühle gab es früher eine Bäckerei.</p></li>
-          <li><h3>Rundwanderweg</h3><span>9 km</span><p>Startet am Bauernmuseum und führt durch das Siebenquellental zur Dreierbuche.</p></li>
-          <li><h3>Dammühlenteich</h3><span>bei Ochsensaal</span><p>Mit 13 Hektar der größte Teich der Dahlener Heide, mit Gasthof am Ufer.</p></li>
-          <li><h3>Schloss Dahlen</h3><span>ca. 3,5 km</span><p>Barockschloss von 1744 bis 1751. Im Park steht der älteste Tulpenbaum Sachsens.</p></li>
+          <li><h3>Waldbad</h3><span>im Ort</span></li>
+          <li><h3>Bockwindmühle</h3><span>im Ort</span></li>
+          <li><h3>Bauernmuseum</h3><span>im Ort</span></li>
+          <li><h3>Dammühlenteich</h3><span>bei Ochsensaal</span></li>
+          <li><h3>Schloss Dahlen</h3><span>3,5 km</span></li>
+          <li><h3>Rundwanderweg</h3><span>9 km lang</span></li>
         </ul>
       </div>
       <div class="area__pair">
@@ -207,11 +165,11 @@
         <div>
           <h2>Anfahrt</h2>
           <address data-address>04774 Dahlen, Ortsteil Schmannewitz</address>
-          <h3>Mit dem Auto</h3>
-          <p>Aus Leipzig und aus Dresden sind Sie in weniger als anderthalb Stunden da.</p>
-          <h3>Mit der Bahn</h3>
-          <p>Der RE 50 hält in Dahlen und Oschatz. Von Leipzig nach Dahlen sind es etwa 30 Minuten, von Dresden gut eine Stunde. Ab Oschatz fährt der Bus 781 nach Schmannewitz.</p>
-          <p><a data-map-link href="https://www.openstreetmap.org/search?query=Schmannewitz%2C%2004774%20Dahlen" target="_blank" rel="noopener">Schmannewitz auf OpenStreetMap öffnen</a></p>
+          <dl>
+            <div><dt>Auto</dt><dd>unter 1,5 Stunden ab Leipzig oder Dresden</dd></div>
+            <div><dt>Bahn</dt><dd>RE 50 bis Oschatz, dann Bus 781</dd></div>
+          </dl>
+          <a class="btn btn--dark" data-map-link href="https://www.openstreetmap.org/search?query=Schmannewitz%2C%2004774%20Dahlen" target="_blank" rel="noopener">Karte öffnen</a>
         </div>
         <figure>
           <svg class="map" viewBox="0 0 600 425" role="img" aria-label="Lageskizze: Schmannewitz liegt zwischen Leipzig im Westen und Dresden im Südosten, zwischen Mulde und Elbe">
@@ -226,19 +184,18 @@
 <g class="map__town "><circle cx="324" cy="223" r="4"/><text x="318" y="243" text-anchor="end">Oschatz</text></g>
 <g class="map__town "><circle cx="389" cy="217" r="4"/><text x="398" y="209" text-anchor="start">Riesa</text></g>
 <g class="map__town "><circle cx="285" cy="186" r="4"/><text x="276" y="200" text-anchor="end">Dahlen</text></g>
-<text class="map__name" x="371" y="137">Elbe</text><text class="map__name" x="140" y="109" text-anchor="end">Mulde</text><text class="map__name map__name--heath" x="275" y="123" text-anchor="middle">Dahlener Heide</text><g class="map__home"><circle cx="280" cy="170" r="9"/><text x="296" y="172">Schmannewitz</text></g></svg>
+<text class="map__name" x="371" y="137">Elbe</text><text class="map__name" x="140" y="109" text-anchor="end">Mulde</text><text class="map__name map__name--heath" x="275" y="123" text-anchor="middle">Dahlener Heide</text><circle class="map__car" r="7" style="offset-path:path('M61 200C71 198 103 192 125 189C147 186 173 185 193 183C213 181 228 177 243 174C257 172 274 171 280 170')"/><circle class="map__car" r="7" style="offset-path:path('M546 366C531 356 480 328 454 309C427 290 408 266 386 252C364 237 338 233 321 223C305 213 293 198 286 189C279 180 281 173 280 170')"/><g class="map__home"><circle cx="280" cy="170" r="9"/><text x="296" y="172">Schmannewitz</text></g></svg>
         </figure>
       </div>
     </section>
 
     <section class="faq" id="fragen">
       <div class="wrap faq__grid">
-        <h2>Häufige Fragen</h2>
+        <h2>Fragen</h2>
         <div>
-          <details name="faq"><summary>Wie läuft eine Anfrage ab?</summary><p>Sie wählen den Zeitraum und schicken das Formular ab. Danach bekommen Sie eine Eingangsbestätigung per Mail. Sobald wir uns entschieden haben, folgt die Zusage oder Absage.</p></details>
-          <details name="faq"><summary>Ist der Zeitraum für mich reserviert?</summary><p>Er steht im Kalender als „angefragt“, solange wir Ihnen noch nicht geantwortet haben, höchstens sieben Tage. Fest gebucht ist er erst mit unserer Zusage.</p></details>
-          <details name="faq"><summary>Kann ich anreisen, wenn andere Gäste am selben Tag abreisen?</summary><p>Ja. Solche Tage sind im Kalender nur zur Hälfte markiert und lassen sich auswählen.</p></details>
-          <details name="faq"><summary>Muss ich auf der Website bezahlen?</summary><p>Nein. Hier schicken Sie nur eine Anfrage. Alles zur Bezahlung klären wir danach direkt mit Ihnen.</p></details>
+          <details name="faq"><summary>Ist mein Zeitraum reserviert?</summary><p>Bis zu unserer Antwort ist er höchstens sieben Tage vorgemerkt. Gebucht ist er mit der Zusage per Mail.</p></details>
+          <details name="faq"><summary>Anreise, wenn andere abreisen?</summary><p>Geht. Halb markierte Tage im Kalender sind wählbar.</p></details>
+          <details name="faq"><summary>Wie wird bezahlt?</summary><p>Das klären wir nach der Zusage direkt mit Ihnen.</p></details>
         </div>
       </div>
     </section>
@@ -246,14 +203,19 @@
 
   <footer class="footer">
     <div class="wrap">
-      <p><strong>Ferienbungalows Schmannewitz</strong><br><span data-contact>04774 Dahlen, Ortsteil Schmannewitz</span></p>
+      <p><strong>Ferienbungalows Schmannewitz</strong><br><span data-contact></span></p>
       <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
     </div>
   </footer>
 
+  <div class="dock" data-dock inert>
+    <p data-dock-text></p>
+    <a class="btn" href="#belegung" data-dock-link>Freie Termine</a>
+  </div>
+
   <dialog class="lightbox" data-lightbox aria-label="Fotos">
-    <img alt="">
-    <div><button type="button" data-prev>Zurück</button><p></p><button type="button" data-next>Weiter</button><button type="button" data-close>Schließen</button></div>
+    <div class="lightbox__track" data-track></div>
+    <div class="lightbox__bar"><p data-count></p><button type="button" class="square" data-close aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   </dialog>
 
   <script src="js/demo.js"></script>

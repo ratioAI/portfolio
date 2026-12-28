@@ -66,3 +66,10 @@ export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-mo
 export function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
+
+/** Kurzer Zeitraum, z. B. „8. bis 12. Jan.“ oder „30. Jan. bis 2. Feb.“ */
+export function formatRange(start, end) {
+  const withoutYear = (iso) => formatShort(iso).slice(0, -5);
+  const isSameMonth = monthKey(start) === monthKey(end);
+  return `${isSameMonth ? `${parseIso(start).getUTCDate()}.` : withoutYear(start)} bis ${withoutYear(end)}`;
+}
