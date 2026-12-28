@@ -33,6 +33,7 @@ npm run test:e2e    # im Browser: Desktop, Handy, reduzierte Bewegung (Playwrigh
 - `js/fx.js`    einzelne Effekte (Scramble, Ereignishorizont, Federphysik, 3D-Neigung)
 - `js/main.js`  Ablauf: Inhalte erzeugen, Sprache, Scroll-Schleife
 - `img/`, `fonts/`  Bilder und lokale Schriften (keine Anfrage an Google)
+- `bungalow/`  eigenständiger Website-Entwurf mit Beispieldaten unter /bungalow/, nicht für Suchmaschinen
 - `tools/og.mjs`  nimmt mit `npm run og` das Vorschaubild für geteilte Links neu auf, nötig nach Änderungen an Rolle, Tagline oder Projektzahl
 
 ## Online: GitHub Pages mit eigener Domain
