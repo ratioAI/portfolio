@@ -21,7 +21,7 @@
   let number = 7;
 
   window.FB_DEMO_API = {
-    site: async () => ({ postalCode: '04774', city: 'Dahlen, Ortsteil Schmannewitz' }),
+    site: async () => ({ hostNames: 'Dirk Schäfer', street: 'Kreuzwinkel 2a', phone: '+49 162 2325496', email: 'mail.ds@web.de', postalCode: '04774', city: 'Dahlen, Ortsteil Schmannewitz' }),
     bungalow: async () => bungalow,
     availability: async () => ({ today: day(0), firstArrival: day(1), lastDeparture: day(548), minNights: 2, maxNights: 28, ranges: [...ranges] }),
     request: async (slug, values) => {
@@ -86,7 +86,7 @@
         isConfirmed
           ? `wir freuen uns auf Sie. Der Bungalow ist vom ${readable(values.arrival)} bis zum ${readable(values.departure)} für Sie gebucht.`
           : `vom ${readable(values.arrival)} bis zum ${readable(values.departure)} können wir Ihnen den Bungalow leider nicht geben. Andere freie Zeiträume finden Sie im Kalender auf unserer Website.`,
-        'Viele Grüße aus Schmannewitz',
+        'Viele Grüße aus Schmannewitz, Dirk Schäfer',
       ],
       actions: [['Schließen', '', () => dialog.close()]],
     });

@@ -48,9 +48,8 @@ function showFacts(b) {
 
 function showContact(site) {
   const place = `${site.postalCode} ${site.city}`;
-  const address = [site.street, place].filter(Boolean).join(', ');
-  document.querySelector('[data-address]').textContent = address;
-  document.querySelector('[data-map-link]').href = `https://www.openstreetmap.org/search?query=${encodeURIComponent(address)}`;
+  document.querySelector('[data-address]').textContent = place;
+  document.querySelector('[data-map-link]').href = `https://www.openstreetmap.org/search?query=${encodeURIComponent(place)}`;
 
   const lines = [site.hostNames].filter(Boolean).map(escapeHtml);
   if (site.phone) lines.push(`<a href="tel:${escapeHtml(site.phone.replace(/[^\d+]/g, ''))}">${escapeHtml(site.phone)}</a>`);
